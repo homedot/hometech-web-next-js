@@ -4,12 +4,12 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
+  // Off: Cache Components hangs on Cloudflare Workers (OpenNext) for now.
+  cacheComponents: false,
   images: {
     // YouTube video thumbnails
     remotePatterns: [new URL("https://i.ytimg.com/vi/**")],
   },
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {
@@ -21,3 +21,5 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+import('@opennextjs/cloudflare').then(m => m.initOpenNextCloudflareForDev());
