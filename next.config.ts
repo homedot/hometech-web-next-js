@@ -1,11 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   experimental: {
     agentFeedback: true,
   },
   cacheComponents: true,
+  images: {
+    // YouTube video thumbnails
+    remotePatterns: [new URL("https://i.ytimg.com/vi/**")],
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {

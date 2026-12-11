@@ -1,0 +1,293 @@
+@import "tailwindcss";
+
+/* Design tokens — mirrored from the HCS design file */
+@theme {
+  --color-deep-navy: #0b1f3a;
+  --color-warm-gold: #c9a24d;
+  --color-soft-grey: #f7f5f0;
+  --color-charcoal: #1c1c1c;
+  --color-pure-white: #ffffff;
+
+  --color-primary-20: #1f314d;
+  --color-primary-30: #364764;
+  --color-primary-90: #d6e3ff;
+  --color-primary-95: #ecf1ff;
+  --color-secondary-40: #795902;
+  --color-secondary-70: #cda64e;
+  --color-secondary-90: #ffdf9e;
+  --color-secondary-95: #ffefd4;
+  --color-neutral-30: #444749;
+  --color-neutral-50: #757779;
+  --color-neutral-80: #c5c7c8;
+  --color-neutral-90: #e1e2e4;
+  --color-neutral-95: #f0f1f3;
+  --color-success: #1b6e41;
+  --color-error: #ba1a1a;
+
+  --color-light-surface: #ffffff;
+  --color-light-on-surface: #1c1c1c;
+  --color-light-surface-container-low: #f7f5f0;
+  --color-light-surface-container: #f0f1f3;
+  --color-light-surface-container-high: #e1e2e4;
+  --color-light-on-surface-variant: #44474d;
+  --color-light-outline: #75777e;
+  --color-light-outline-variant: #e1e2ea;
+
+  --radius: 8px;
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section-sm: 48px;
+  --spacing-section-md: 64px;
+  --spacing-section-lg: 80px;
+  --spacing-section-xl: 96px;
+
+  --text-display-lg: 56px;
+  --text-display-lg--line-height: 64px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 400;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 40px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-headline-lg: 40px;
+  --text-headline-lg--line-height: 48px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 400;
+  --text-headline-lg-mobile: 28px;
+  --text-headline-lg-mobile--line-height: 36px;
+  --text-headline-md: 28px;
+  --text-headline-md--line-height: 36px;
+  --text-headline-md--font-weight: 500;
+  --text-headline-sm: 22px;
+  --text-headline-sm--line-height: 30px;
+  --text-headline-sm--font-weight: 500;
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 26px;
+  --text-title-lg--font-weight: 500;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 500;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.4px;
+  --text-label-sm--font-weight: 500;
+
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-surface: cubic-bezier(0.2, 0, 0, 1);
+
+  --animate-float: float 5s var(--ease-smooth) infinite;
+  --animate-float-late: float 5.5s var(--ease-smooth) 1.2s infinite;
+  --animate-ken-burns: ken-burns 18s ease-out forwards;
+  --animate-marquee: marquee 32s linear infinite;
+  --animate-pulse-ring: pulse-ring 2.2s var(--ease-smooth) infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-fade-swap: fade-swap 0.5s var(--ease-smooth) both;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes ken-burns {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgb(201 162 77 / 0.55); }
+    70%, 100% { box-shadow: 0 0 0 18px rgb(201 162 77 / 0); }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+  @keyframes fade-swap {
+    from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+    to { opacity: 1; transform: none; filter: none; }
+  }
+}
+
+@theme inline {
+  --font-display: var(--font-sora), sans-serif;
+  --font-headline: var(--font-sora), sans-serif;
+  --font-title: var(--font-jakarta), sans-serif;
+  --font-body: var(--font-jakarta), sans-serif;
+  --font-label: var(--font-jakarta), sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+::selection {
+  background: var(--color-warm-gold);
+  color: var(--color-deep-navy);
+}
+
+/*
+ * Icon font. We use our own class instead of Google's ".material-symbols-outlined":
+ * Google's rule is unlayered, so its font-size would beat Tailwind's text-* utilities.
+ */
+@layer components {
+  .icon {
+    font-family: "Material Symbols Outlined";
+    font-weight: normal;
+    font-style: normal;
+    font-size: 24px;
+    line-height: 1 !important;
+    letter-spacing: normal;
+    text-transform: none;
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+    font-feature-settings: "liga";
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Thin gold scrollbar for the video playlist */
+.video-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-warm-gold) transparent;
+}
+
+/* Gold text that shimmers once in a while — used on the hero highlight */
+@utility text-shimmer {
+  background: linear-gradient(
+    110deg,
+    var(--color-warm-gold) 35%,
+    #f3dfa8 50%,
+    var(--color-warm-gold) 65%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-shimmer);
+}
+
+/* Scroll reveal. Elements start hidden and get .is-visible from <Reveal>. */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  transition:
+    opacity 0.8s var(--ease-smooth),
+    transform 0.8s var(--ease-smooth);
+  transition-delay: var(--delay, 0ms);
+}
+.reveal[data-from="left"] { transform: translate3d(-40px, 0, 0); }
+.reveal[data-from="right"] { transform: translate3d(40px, 0, 0); }
+.reveal[data-from="scale"] { transform: scale(0.94); }
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero headline: each word slides up out of a mask */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+}
+.word-mask > span {
+  display: inline-block;
+  transform: translateY(105%);
+  animation: word-up 0.9s var(--ease-smooth) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes word-up {
+  to { transform: translateY(0); }
+}
+
+.fade-up {
+  opacity: 0;
+  animation: fade-up 0.9s var(--ease-smooth) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes progress-fill {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* Cursor spotlight on service cards (position set from JS) */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgb(201 162 77 / 0.14),
+    transparent 45%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal,
+  .reveal[data-from],
+  .fade-up,
+  .word-mask > span {
+    opacity: 1;
+    transform: none;
+  }
+}
