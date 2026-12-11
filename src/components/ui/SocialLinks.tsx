@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 export type SocialIcon = "youtube" | "instagram" | "facebook" | "whatsapp";
 
-const icons: Record<SocialIcon, React.ReactNode> = {
+export const socialIcons: Record<SocialIcon, React.ReactNode> = {
   youtube: (
     <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12a31.2 31.2 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.2 31.2 0 0 0 24 12a31.2 31.2 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z" />
   ),
@@ -61,7 +61,7 @@ export function SocialLinks({ tone = "dark", size = "sm", className }: SocialLin
               aria-hidden="true"
               className={cn("fill-current", size === "sm" ? "h-4 w-4" : "h-5 w-5")}
             >
-              {icons[s.icon]}
+              {socialIcons[s.icon]}
             </svg>
           </a>
         </li>

@@ -12,22 +12,24 @@ export function Footer() {
           <div className="flex flex-col gap-gutter-md">
             <Logo tone="light" className="self-start" />
             <p className="font-body text-body-sm text-neutral-80">
-              B2B supplier of building products, professional services, real estate marketing, and
-              digital solutions for builders and developers.
+              B2B supplier of building products, professional services, real
+              estate marketing, and digital solutions for builders and
+              developers.
             </p>
           </div>
-
           <FooterColumn title="Quick Links" links={footerLinks.quick} />
           <FooterColumn title="Services" links={footerLinks.services} />
-
           <div className="flex flex-col gap-gutter-sm">
-            <h3 className="mb-gutter-xs font-headline text-title-md text-warm-gold">B2B Newsletter</h3>
+            <h3 className="mb-gutter-xs font-headline text-title-md text-warm-gold">
+              B2B Newsletter
+            </h3>
             <NewsletterForm />
-            <p className="pt-gutter-sm font-label text-label-sm text-neutral-80">Follow us</p>
+            <p className="pt-gutter-sm font-label text-label-sm text-neutral-80">
+              Follow us
+            </p>
             <SocialLinks />
           </div>
         </div>
-
         <div className="flex flex-col items-center justify-between gap-gutter-md pt-gutter-lg sm:flex-row">
           <p className="font-body text-body-sm text-neutral-80">
             © 2026 {siteConfig.name}. B2B Partner Network.
@@ -38,10 +40,18 @@ export function Footer() {
   );
 }
 
-function FooterColumn({ title, links }: { title: string; links: { label: string; href: string }[] }) {
+function FooterColumn({
+  title,
+  links,
+}: {
+  title: string;
+  links: { label: string; href: string }[];
+}) {
   return (
     <div className="flex flex-col gap-gutter-sm">
-      <h3 className="mb-gutter-xs font-headline text-title-md text-warm-gold">{title}</h3>
+      <h3 className="mb-gutter-xs font-headline text-title-md text-warm-gold">
+        {title}
+      </h3>
       {links.map((link) => (
         <Link
           key={link.label}
