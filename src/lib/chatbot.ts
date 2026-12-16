@@ -10,8 +10,9 @@
  *  - home-improvement questions are matched against our YouTube videos
  * All answers come from the site's own content, so they stay accurate.
  */
-import { heroStats, jobOpenings, products, serviceOptions, services, testimonials, videos, workSteps } from "@/constants/content";
-import { siteConfig } from "@/constants/site";
+import { careerPerks, heroStats, jobOpenings, products, serviceOptions, services, testimonials, videos, workSteps } from "@/constants/content";
+import { footerLinks, siteConfig, trustedBrands } from "@/constants/site";
+import { GENERAL_APPLICATION, experienceOptions } from "@/lib/careers";
 import { EMAIL_RE, PHONE_RE, normalize, scoreKeywords, tokenize, wordMatch } from "@/lib/chat/nlp";
 import { formatViews, isEmail } from "@/lib/utils";
 import type { Enquiry } from "@/types";
@@ -54,9 +55,27 @@ export type BotMessage = Omit<ChatMessage, "id" | "time" | "from">;
 
 type LeadStep = "service" | "name" | "company" | "phone" | "email" | "message";
 
+/** A job application collected in the chat; the widget adds the CV file when sending */
+export type Application = {
+  role: string;
+  name: string;
+  email: string;
+  phone: string;
+  location: string;
+  experience: string;
+  linkedin: string;
+  message: string;
+};
+
+type ApplyStep = keyof Application | "cv" | "consent";
+/** `cv` holds the attached file's name; the file itself stays in the widget */
+type ApplyData = Partial<Application> & { cv?: string; consent?: true };
+
 export type ChatState = {
   /** `note` is context we add to the enquiry ourselves, e.g. which product was asked about */
   lead: null | { step: LeadStep; data: Partial<Enquiry>; note?: string };
+  /** Job application in progress */
+  apply?: null | { step: ApplyStep; data: ApplyData };
   /** Last topic discussed, for follow-ups like "how much?" */
   topic?: string;
   /** What "yes" / "sure" should do after the last reply */
@@ -70,7 +89,12 @@ export type BotReply = {
   state: ChatState;
   /** Set when the quote flow is complete: the widget sends this to /api/contact */
   submit?: Enquiry;
+  /** Set when the job application is complete: the widget sends it with the CV to /api/careers */
+  apply?: Application;
 };
+
+/** Chip value the widget handles itself: opens the file picker for the CV */
+export const UPLOAD_CV = "upload:cv";
 
 export const initialChatState: ChatState = { lead: null };
 
@@ -86,6 +110,8 @@ export const mainMenu: ChatChip[] = [
   { label: "Real estate marketing", value: "realestate" },
   { label: "Websites & digital", value: "digital" },
   { label: "Request a quote", value: "quote" },
+  { label: "Careers & apply", value: "careers" },
+  { label: "About us", value: "about" },
   { label: "Contact & location", value: "contact" },
 ];
 
@@ -288,13 +314,47 @@ const hoursAnswer = (): BotMessage[] => [
 const careersAnswer = (): BotMessage[] => [
   {
     text: jobOpenings.length
-      ? `Yes, we're hiring. Current openings:\n${jobOpenings.map((j) => `•  ${j.title} (${j.type}, ${j.location})`).join("\n")}\n\nYou can read each role and apply on our Careers page.`
-      : "We don't have open roles right now, but you're welcome to send your CV for future openings.",
+      ? `Yes, we're hiring. Current openings:\n${jobOpenings.map((j) => `•  ${j.title} (${j.type}, ${j.location})`).join("\n")}\n\nYou can apply right here in the chat. It takes about two minutes, and you can attach your CV.`
+      : "We don't have open roles right now, but you're welcome to send your CV for future openings. You can apply right here in the chat.",
     cards: [{ title: "Careers at HCS", text: "Open roles, team perks and how to apply.", href: "/careers", icon: "work" }],
-    chips: [menuChip],
+    chips: [
+      ...jobOpenings.map((j) => ({ label: `Apply: ${j.title}`, value: `apply:${j.title}` })),
+      { label: "Send my CV (general)", value: `apply:${GENERAL_APPLICATION}` },
+      { label: "Life at HCS", value: "perks" },
+      menuChip,
+    ],
   },
 ];
 
+const perksAnswer = (): BotMessage[] => [
+  {
+    text: `Why people join HCS:\n${careerPerks.map((p) => `•  ${p.title}: ${p.description}`).join("\n")}`,
+    chips: [{ label: "Apply now", value: "apply" }, { label: "Open roles", value: "careers" }, menuChip],
+  },
+];
+
+const aboutAnswer = (): BotMessage[] => [
+  {
+    text: `${siteConfig.name}: ${siteConfig.tagline}.\n\n${siteConfig.description}`,
+    cards: [{ title: "About Hometech", text: "Our story and what we stand for.", href: "/about", icon: "info" }],
+    chips: [{ label: "Our services", value: "services" }, { label: "Who we work with", value: "clients" }, menuChip],
+  },
+];
+
+const clientsAnswer = (): BotMessage[] => [
+  {
+    text: `We're trusted by leading builders, developers and material brands, including:\n${trustedBrands.map((b) => `•  ${titleCase(b.toLowerCase())}`).join("\n")}`,
+    chips: [{ label: "What clients say", value: "testimonials" }, quoteChip, menuChip],
+  },
+];
+
+const socialAnswer = (): BotMessage[] => [
+  {
+    text: "Follow Hometech for home-building tips, project updates and launches:",
+    links: footerLinks.social.map((s) => ({ label: s.label, href: s.href, icon: s.icon === "whatsapp" ? "whatsapp" : "arrow" })),
+    chips: [{ label: "Our YouTube videos", value: "youtube" }, menuChip],
+  },
+];
 const humanAnswer = (): BotMessage[] => [
   {
     text: `Of course. ${officeStatus().text} You can reach a specialist directly:`,
@@ -436,11 +496,18 @@ type Topic = {
 
 const productKeywords: Record<string, string[]> = {
   "tiles-flooring": ["tile", "tiles", "flooring", "floor", "vitrified", "porcelain", "ceramic", "granite", "marble", "stone", "kota", "slab"],
-  "sanitary-plumbing": ["sanitary", "sanitaryware", "plumbing", "plumber", "tap", "faucet", "basin", "washbasin", "wash basin", "toilet", "commode", "closet", "shower", "pipe", "bathroom fittings", "cp fittings"],
+  "sanitary-plumbing": ["sanitary", "sanitaryware", "plumbing", "plumber", "tap", "faucet", "pipe", "bathroom fittings", "cp fittings"],
   "architectural-lighting": ["light", "lights", "lighting", "lamp", "led", "chandelier", "facade", "fixture", "spotlight"],
   "paints-fittings": ["paint", "paints", "painting", "primer", "putty", "emulsion", "colour", "color", "hardware", "handle", "hinge", "door hardware"],
   "smart-home": ["smart", "automation", "cctv", "camera", "access control", "door phone", "video door", "lock", "security", "intercom"],
   "structural-materials": ["steel", "tmt", "cement", "block", "blocks", "brick", "aac", "waterproofing", "concrete", "structural", "boq"],
+  "mosquito-nets": ["mosquito", "mosquito net", "mosquito nets", "insect", "insect screen", "fly screen", "net", "nets", "mesh", "window screen"],
+  "kitchen-accessories": ["kitchen", "modular kitchen", "kitchen accessories", "basket", "cutlery", "drawer", "pull out", "pull-out", "sink", "carousel", "tall unit"],
+  "bathroom-accessories": ["bathroom accessories", "towel", "towel ring", "towel rack", "tumbler", "soap dish", "glass shelf", "toilet roll", "brush holder"],
+  "basin-area": ["basin", "washbasin", "wash basin", "basin tap", "waste coupling", "angle valve", "connection tube", "mirror", "led mirror"],
+  "wc-area": ["toilet", "commode", "closet", "wc", "ewc", "wall hung", "wall-hung", "cistern", "flush", "flush plate", "health faucet", "stop cock"],
+  "solar": ["solar", "solar panel", "solar panels", "pv", "rooftop solar", "inverter", "battery", "net metering", "solar water heater", "water heater", "renewable"],
+  "shower-area": ["shower", "rain shower", "overhead shower", "hand shower", "diverter", "shower arm", "bath spout", "spout", "flexible tube"],
 };
 
 const topics: Topic[] = [
@@ -450,6 +517,11 @@ const topics: Topic[] = [
   { id: "bot", label: "About this assistant", keywords: ["bot", "robot", "chatbot", "are you human", "are you real", "who are you", "your name"], answer: botAnswer },
   { id: "quote", label: "Request a quote", keywords: ["quote", "quotation", "enquiry", "enquire", "inquiry", "callback", "call back", "call me", "consult", "consultation", "meeting", "appointment", "estimate", "proposal", "contact me"], answer: () => [] },
   { id: "human", label: "Talk to a person", keywords: ["whatsapp", "agent", "human", "person", "representative", "executive", "staff", "talk to", "speak to", "speak with", "manager", "someone", "real person"], answer: humanAnswer },
+  { id: "apply", label: "Apply for a job", keywords: ["apply", "applying", "application", "apply now", "job application", "apply for job", "apply for a job", "send cv", "send my cv", "send resume", "send my resume", "submit cv", "submit resume", "upload cv", "upload resume", "attach cv"], answer: () => [] },
+  { id: "perks", label: "Life at HCS", keywords: ["perks", "benefits", "work culture", "culture", "why join", "growth", "mentor", "training"], answer: perksAnswer, next: "apply" },
+  { id: "about", label: "About us", keywords: ["about us", "about your company", "company history", "our story", "who are hometech", "company profile", "values", "mission", "vision", "history", "founded"], answer: aboutAnswer },
+  { id: "clients", label: "Who we work with", keywords: ["clients", "client list", "trusted by", "who do you work with", "worked with", "builders you work with", "your clients", "afra", "apco", "faber", "franke", "frankee", "hindware", "phifer"], answer: clientsAnswer },
+  { id: "social", label: "Social media", keywords: ["instagram page", "your instagram", "facebook page", "your facebook", "follow you", "social media pages", "whatsapp channel", "social links"], answer: socialAnswer },
   { id: "careers", label: "Careers", keywords: ["job", "jobs", "career", "careers", "hiring", "vacancy", "vacancies", "openings", "intern", "internship", "resume", "cv", "recruitment", "salary", "join your team"], answer: careersAnswer },
   { id: "products", label: "Products", keywords: ["product", "products", "material", "materials", "supply", "supplier", "trading", "wholesale", "bulk", "catalog", "catalogue", "range", "sell", "items", "stock"], answer: productsAnswer },
   { id: "price", label: "Pricing", keywords: ["price", "pricing", "rate", "cost", "how much", "expensive", "cheap", "discount", "offer price", "price list", "rates"], answer: priceAnswer, next: "quote" },
@@ -464,7 +536,7 @@ const topics: Topic[] = [
   { id: "youtube", label: "YouTube channel", keywords: ["youtube", "channel", "videos", "subscribe", "home tips", "tips"], answer: youtubeAnswer },
   { id: "partnership", label: "Partnerships", keywords: ["partner", "partners", "partnership", "affiliate", "affiliation", "referral", "collaborate", "collaboration", "collab", "promote", "promotion", "commission", "dealer", "distributor", "dealership"], answer: partnershipAnswer, next: "quote:Promotion / Collaboration / Affiliation" },
   { id: "process", label: "How we work", keywords: ["process", "how do you work", "how it works", "steps", "procedure", "workflow", "approach"], answer: processAnswer, next: "quote" },
-  { id: "experience", label: "Our experience", keywords: ["experience", "clients", "how many", "projects done", "your projects", "trusted", "track record", "portfolio", "years"], answer: experienceAnswer },
+  { id: "experience", label: "Our experience", keywords: ["experience", "how many", "projects done", "your projects", "trusted", "track record", "portfolio", "years"], answer: experienceAnswer },
   { id: "testimonials", label: "Client reviews", keywords: ["review", "reviews", "testimonial", "testimonials", "feedback", "rating", "what clients say"], answer: testimonialsAnswer },
   { id: "delivery", label: "Delivery", keywords: ["deliver", "delivery", "deliveries", "shipping", "transport", "logistics", "do you deliver", "dispatch"], answer: deliveryAnswer, next: "quote:Home Related Products / Trading" },
   { id: "retail", label: "Orders for one home", keywords: ["minimum", "moq", "small order", "retail", "individual", "my house", "own house", "homeowner", "single house", "my home", "small quantity"], answer: retailAnswer, next: "quote" },
@@ -613,6 +685,169 @@ function continueQuote(text: string, value: string | undefined, lead: NonNullabl
 }
 
 /* ------------------------------------------------------------------ */
+/* Job application flow                                                */
+/* ------------------------------------------------------------------ */
+
+const roleOptions = () => [...jobOpenings.map((j) => j.title), GENERAL_APPLICATION];
+const skipChip: ChatChip = { label: "Skip", value: "skip" };
+const cancelApplyChip: ChatChip = { label: "Cancel application", value: "cancel", tone: "muted" };
+
+const applyPrompts: Record<ApplyStep, (d: ApplyData) => BotMessage> = {
+  role: () => ({
+    text: "Which position are you applying for?",
+    chips: [...roleOptions().map((r) => ({ label: r, value: `role:${r}` })), cancelApplyChip],
+  }),
+  name: () => ({ text: "May I have your full name?", chips: [cancelApplyChip] }),
+  email: (d) => ({ text: `Thank you, ${firstName(d.name)}. What is your email address?`, chips: [cancelApplyChip] }),
+  phone: () => ({ text: "And your phone number?", chips: [cancelApplyChip] }),
+  location: () => ({ text: "Which city are you based in? You may skip this.", chips: [skipChip, cancelApplyChip] }),
+  experience: () => ({
+    text: "How much work experience do you have?",
+    chips: [...experienceOptions.map((e) => ({ label: e, value: `exp:${e}` })), cancelApplyChip],
+  }),
+  linkedin: () => ({
+    text: "Do you have a LinkedIn or portfolio link? Paste it here, or skip.",
+    chips: [skipChip, cancelApplyChip],
+  }),
+  message: () => ({
+    text: "Anything you'd like us to know about you, such as skills or notice period? You may skip this.",
+    chips: [skipChip, cancelApplyChip],
+  }),
+  cv: () => ({
+    text: "Please attach your CV: a PDF, DOC or DOCX file, up to 5 MB.",
+    chips: [{ label: "📎 Attach CV", value: UPLOAD_CV }, cancelApplyChip],
+  }),
+  consent: (d) => ({
+    text: `Here is your application:\n\nPosition: ${d.role}\nName: ${d.name}\nEmail: ${d.email}\nPhone: ${d.phone}${d.location ? `\nLocation: ${d.location}` : ""}\nExperience: ${d.experience}${d.linkedin ? `\nLink: ${d.linkedin}` : ""}\nCV: ${d.cv}\n\nDo you agree to Hometech storing these details and your CV to process your application?`,
+    chips: [{ label: "I agree, send application", value: "consent:yes" }, cancelApplyChip],
+  }),
+};
+
+const applyOrder: ApplyStep[] = ["role", "name", "email", "phone", "location", "experience", "linkedin", "message", "cv", "consent"];
+const nextApplyStep = (d: ApplyData) => applyOrder.find((step) => d[step] === undefined);
+
+function startApply(role?: string): BotReply {
+  const data: ApplyData = role ? { role } : {};
+  const step = nextApplyStep(data)!;
+  const intro = role
+    ? role === GENERAL_APPLICATION
+      ? "Great, I'll take your details for future openings. It takes about two minutes."
+      : `Great, let's apply for ${role}. It takes about two minutes.`
+    : "Great, I can take your job application right here. It takes about two minutes.";
+  return { messages: [{ text: intro }, applyPrompts[step](data)], state: { lead: null, apply: { step, data } } };
+}
+
+/** "sales" → "B2B Sales Executive"; anything unclear stays unmatched */
+function matchRole(input: string) {
+  const n = normalize(input);
+  if (/\b(general|any|other|future)\b/.test(n)) return GENERAL_APPLICATION;
+  const ranked = roleOptions()
+    .map((r) => ({ r, score: scoreKeywords(n, tokenize(normalize(r)).filter((w) => w.length > 2)) }))
+    .sort((a, b) => b.score - a.score);
+  return ranked[0]?.score >= 1.5 ? ranked[0].r : undefined;
+}
+
+function continueApply(text: string, value: string | undefined, apply: NonNullable<ChatState["apply"]>): BotReply {
+  const { step } = apply;
+  const data = { ...apply.data };
+  const input = text.trim();
+  const keep = (messages: BotMessage[]): BotReply => ({ messages, state: { lead: null, apply: { step, data } } });
+  const retry = (msg: string) => keep([{ text: msg, chips: applyPrompts[step](data).chips }]);
+
+  // A question in the middle of the application: answer it, then carry on
+  const freeText = !["location", "linkedin", "message"].includes(step);
+  if (!value && freeText && looksLikeQuestion(input)) {
+    const match = bestTopic(input);
+    if (match && !["apply", "careers"].includes(match.topic.id)) {
+      const prompt = applyPrompts[step](data);
+      return keep([...match.topic.answer().map((m) => ({ ...m, chips: undefined })), { ...prompt, text: `To continue your application: ${prompt.text}` }]);
+    }
+  }
+
+  switch (step) {
+    case "role": {
+      const role = value?.startsWith("role:") ? value.slice("role:".length) : matchRole(input);
+      if (!role) return retry("Please choose one of the positions below.");
+      data.role = role;
+      break;
+    }
+    case "name": {
+      if (input.length < 2 || /\d/.test(input)) return retry("Please enter your full name.");
+      data.name = titleCase(input.replace(/^(my name is|i am|i'm|this is)\s+/i, ""));
+      break;
+    }
+    case "email": {
+      const found = input.match(EMAIL_RE)?.[0] ?? input;
+      if (!isEmail(found)) return retry("Please enter a valid email address, e.g. name@gmail.com.");
+      data.email = found;
+      break;
+    }
+    case "phone": {
+      const found = input.match(PHONE_RE)?.[1] ?? input;
+      const digits = found.replace(/\D/g, "");
+      if (digits.length < 7 || digits.length > 15)
+        return retry("That doesn't look like a complete phone number. Please include the full number, e.g. +91 98765 43210.");
+      data.phone = found.trim();
+      break;
+    }
+    case "location":
+      data.location = value === "skip" ? "" : input;
+      break;
+    case "experience": {
+      const n = normalize(input);
+      const option = value?.startsWith("exp:")
+        ? value.slice("exp:".length)
+        : experienceOptions.find((o) => normalize(o) === n);
+      if (!option) return retry("Please choose one of the options below.");
+      data.experience = option;
+      break;
+    }
+    case "linkedin": {
+      if (value === "skip") {
+        data.linkedin = "";
+        break;
+      }
+      const url = /^https?:\/\//i.test(input) ? input : `https://${input}`;
+      if (/\s/.test(input) || !/^https?:\/\/[\w-]+(\.[\w-]+)+(\/\S*)?$/i.test(url))
+        return retry("That doesn't look like a link. Paste a full link like linkedin.com/in/yourname, or skip.");
+      data.linkedin = url;
+      break;
+    }
+    case "message":
+      data.message = value === "skip" ? "" : input;
+      break;
+    case "cv":
+      if (value !== "cv:attached") return retry("Please tap \"Attach CV\" below to choose your CV file.");
+      data.cv = input.replace(/^📎\s*/, "");
+      break;
+    case "consent":
+      if (value !== "consent:yes" && !yesRe.test(normalize(input)))
+        return retry("To send your application, please tap \"I agree, send application\", or cancel.");
+      data.consent = true;
+      break;
+  }
+
+  const next = nextApplyStep(data);
+  if (next) return { messages: [applyPrompts[next](data)], state: { lead: null, apply: { step: next, data } } };
+
+  const application: Application = {
+    role: data.role ?? GENERAL_APPLICATION,
+    name: data.name ?? "",
+    email: data.email ?? "",
+    phone: data.phone ?? "",
+    location: data.location ?? "",
+    experience: data.experience ?? "",
+    linkedin: data.linkedin ?? "",
+    message: [data.message, "(Sent from the website chat assistant)"].filter(Boolean).join("\n\n"),
+  };
+  return {
+    messages: [{ text: `Thank you, ${firstName(application.name)}. Sending your application now…` }],
+    state: initialChatState,
+    apply: application,
+  };
+}
+
+/* ------------------------------------------------------------------ */
 /* Understanding free text                                             */
 /* ------------------------------------------------------------------ */
 
@@ -722,6 +957,11 @@ function understand(text: string, state: ChatState): BotReply {
       const p = productOf(productHit.topic.id);
       return respond(text, `price:${p.id}`, state);
     }
+    // "I want to apply for the sales job" / "send my CV" → start the application
+    if (t.id === "apply" || (t.id === "careers" && /\b(apply|applying|application)\b/.test(n))) {
+      const role = matchRole(text.replace(/\b(apply|applying|application|job|jobs|for|the|a|post|position|role|cv|resume|send|my)\b/gi, ""));
+      return startApply(role === GENERAL_APPLICATION ? undefined : role);
+    }
     // "Quote for a website" → quote with the service already chosen
     if (t.id === "quote") {
       const service = /\b(web|website|site|portal|webpage)\b/.test(n)
@@ -801,6 +1041,13 @@ export function respond(text: string, value: string | undefined, state: ChatStat
     state: { lead: null, topic, next, misses: 0 },
   });
 
+  if (state.apply) {
+    if (value === "cancel" || /^(cancel|stop|exit|quit)$/i.test(text.trim())) {
+      return done([{ text: "No problem, I've cancelled your application. Is there anything else I can help with?", chips: mainMenu }]);
+    }
+    if (!value || value === "skip" || /^(role|exp|cv|consent):/.test(value)) return continueApply(text, value, state.apply);
+  }
+
   if (state.lead) {
     if (value === "cancel" || /^(cancel|stop|exit|quit)$/i.test(text.trim())) {
       return done([{ text: "No problem, I've cancelled that request. Is there anything else I can help with?", chips: mainMenu }]);
@@ -823,6 +1070,8 @@ export function respond(text: string, value: string | undefined, state: ChatStat
   }
   if (value.startsWith("quote:")) return startQuote({ service: value.slice("quote:".length) });
   if (value === "quote") return startQuote();
+  if (value === "apply") return startApply();
+  if (value.startsWith("apply:")) return startApply(value.slice("apply:".length));
   if (value === "menu") return done([{ text: "Here's what I can help you with:", chips: mainMenu }]);
 
   const topic = topicById.get(value);

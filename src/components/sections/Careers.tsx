@@ -78,6 +78,14 @@ export function Careers() {
           </Reveal>
         </div>
       </div>
+      <div>
+        
+      </div>
     </section>
   );
 }
+<div>
+  <div>
+    <p>para graph data equal tto data </p>
+  </div>
+</div>

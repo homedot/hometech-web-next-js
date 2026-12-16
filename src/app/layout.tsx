@@ -30,7 +30,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sora.variable} ${jakarta.variable}`}>
+    <html
+      lang="en"
+      className={`${sora.variable} ${jakarta.variable}`}
+      data-scroll-behavior="smooth"
+    >
       <head>
         {/* display=block on purpose: avoids flashing raw icon names like "arrow_forward" */}
         {/* eslint-disable-next-line @next/next/google-font-display, @next/next/no-page-custom-font */}

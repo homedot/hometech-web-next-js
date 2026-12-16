@@ -3,16 +3,20 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
+  UPLOAD_CV,
   initialChatState,
   respond,
   welcomeMessages,
   whatsappLink,
+  type Application,
   type BotMessage,
   type ChatChip,
   type ChatMessage,
   type ChatState,
 } from "@/lib/chatbot";
 import { cn } from "@/lib/utils";
+import { CV_ACCEPT, formatBytes, validateCv } from "@/lib/careers";
+import { submitApplication } from "@/services/careers";
 import { sendEnquiry } from "@/services/contact";
 import { Icon } from "@/components/ui/Icon";
 import { BotAvatar, ChatMessageView, TypingIndicator } from "./ChatMessageView";
@@ -43,6 +47,11 @@ export function ChatWidget() {
   const conversationRef = useRef(0);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  /** The CV chosen during a job application; only the file name goes into the chat state */
+  const cvRef = useRef<File | null>(null);
+  /** Last application that failed to send, for "Send again" */
+  const failedApplicationRef = useRef<Application | null>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const openRef = useRef(open);
   useEffect(() => {
@@ -96,6 +105,8 @@ export function ChatWidget() {
     setTyping(false);
     setBusy(false);
     setInput("");
+    cvRef.current = null;
+    failedApplicationRef.current = null;
   }, []);
 
   const greet = useCallback(() => {
@@ -106,6 +117,45 @@ export function ChatWidget() {
     });
   }, [botSay]);
 
+  /** Sends a finished chat application with the CV to /api/careers and reports the result */
+  const sendApplication = useCallback(
+    async (application: Application, conversation: number) => {
+      const cv = cvRef.current;
+      setTyping(true);
+      const form = new FormData();
+      for (const [key, val] of Object.entries(application)) form.append(key, val);
+      form.append("consent", "on");
+      if (cv) form.append("cv", cv);
+      // The application is still sent if the chat is closed now; we just don't show the result
+      const result = await submitApplication(form);
+      if (conversation !== conversationRef.current) return;
+      setTyping(false);
+      const first = application.name.split(/\s+/)[0];
+      if (result.ok) {
+        failedApplicationRef.current = null;
+        cvRef.current = null;
+        append({
+          from: "bot",
+          tone: "success",
+          text: `Your application has been received, ${first}. Your reference number is ${result.reference}. Our HR team will review your CV and contact you if your profile matches.`,
+          chips: [{ label: "Main menu", value: "menu", tone: "muted" }],
+        });
+      } else {
+        failedApplicationRef.current = application;
+        append({
+          from: "bot",
+          tone: "error",
+          text: `We couldn't send your application (${result.error}). Please try again in a moment.`,
+          chips: [
+            { label: "Send again", value: "resend-application" },
+            { label: "Start over", value: "apply", tone: "muted" },
+          ],
+        });
+      }
+    },
+    [append],
+  );
+
   const send = useCallback(
     async (text: string, value?: string) => {
       const trimmed = text.trim();
@@ -114,6 +164,12 @@ export function ChatWidget() {
       setBusy(true);
       setInput("");
       append({ from: "user", text: trimmed });
+
+      if (value === "resend-application" && failedApplicationRef.current) {
+        await sendApplication(failedApplicationRef.current, conversation);
+        if (conversation === conversationRef.current) setBusy(false);
+        return;
+      }
 
       const reply = respond(trimmed, value, stateRef.current);
       updateChatState(reply.state);
@@ -151,10 +207,37 @@ export function ChatWidget() {
               },
         );
       }
+      if (reply.apply) {
+        await sendApplication(reply.apply, conversation);
+        if (conversation !== conversationRef.current) return;
+      }
       setBusy(false);
     },
-    [append, botSay, busy],
+    [append, botSay, busy, sendApplication],
   );
+
+  /** A CV was picked: check it here first, so a wrong file is caught before upload */
+  const onCvPicked = (file: File | undefined) => {
+    if (fileRef.current) fileRef.current.value = "";
+    if (!file) return;
+    const error = validateCv(file);
+    if (error) {
+      append({
+        from: "bot",
+        tone: "error",
+        text: `${error}. Please choose another file.`,
+        chips: [{ label: "📎 Attach CV", value: UPLOAD_CV }, { label: "Cancel application", value: "cancel", tone: "muted" }],
+      });
+      return;
+    }
+    cvRef.current = file;
+    send(`📎 ${file.name} (${formatBytes(file.size)})`, "cv:attached");
+  };
+
+  const onChip = (chip: ChatChip) => {
+    if (chip.value === UPLOAD_CV) fileRef.current?.click();
+    else send(chip.label, chip.value);
+  };
 
   const openChat = useCallback(() => {
     setOpen(true);
@@ -194,7 +277,8 @@ export function ChatWidget() {
   }, [busy, open]);
 
   const lastBotId = [...messages].reverse().find((m) => m.from === "bot")?.id;
-  const inLead = chatState.lead !== null;
+  const inLead = chatState.lead !== null || !!chatState.apply;
+  const askingForCv = chatState.apply?.step === "cv";
 
   return (
     <div className="relative">
@@ -301,7 +385,7 @@ export function ChatWidget() {
                   key={m.id}
                   message={m}
                   showChips={m.id === lastBotId && !busy}
-                  onChip={(chip: ChatChip) => send(chip.label, chip.value)}
+                  onChip={onChip}
                   onNavigate={() => {
                     // On phones the chat covers the page, so close it to show where the link went
                     if (!window.matchMedia("(min-width: 640px)").matches) closeChat();
@@ -319,17 +403,38 @@ export function ChatWidget() {
               }}
               className="border-t border-light-outline-variant bg-pure-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3"
             >
+              <input
+                ref={fileRef}
+                type="file"
+                accept={CV_ACCEPT}
+                className="hidden"
+                aria-hidden="true"
+                tabIndex={-1}
+                onChange={(e) => onCvPicked(e.target.files?.[0])}
+              />
               <div className="flex items-center gap-2 rounded-full border border-light-outline-variant bg-soft-grey py-1 pl-4 pr-1 transition-all duration-200 focus-within:border-warm-gold focus-within:bg-pure-white focus-within:ring-4 focus-within:ring-warm-gold/15">
                 <input
                   ref={inputRef}
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder={inLead ? "Type your answer…" : "Type your message…"}
+                  placeholder={askingForCv ? "Tap 📎 to attach your CV" : inLead ? "Type your answer…" : "Type your message…"}
                   aria-label="Message"
                   maxLength={500}
                   disabled={busy}
                   className="min-w-0 flex-1 bg-transparent py-2 font-body text-body-sm text-deep-navy outline-none placeholder:text-neutral-50 disabled:cursor-wait"
                 />
+                {askingForCv && (
+                  <button
+                    type="button"
+                    onClick={() => fileRef.current?.click()}
+                    disabled={busy}
+                    aria-label="Attach CV"
+                    title="Attach CV (PDF, DOC or DOCX, up to 5 MB)"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-deep-navy transition-colors hover:bg-warm-gold/20 disabled:text-neutral-50"
+                  >
+                    <Icon name="attach_file" className="text-[20px]" />
+                  </button>
+                )}
                 <button
                   type="submit"
                   disabled={busy || !input.trim()}

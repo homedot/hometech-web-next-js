@@ -11,6 +11,13 @@ export const images = {
   paints: `${dir}/prod-paints.jpg`,
   smartHome: `${dir}/prod-smart-home.jpg`,
   structural: `${dir}/prod-structural.jpg`,
+  mosquitoNet: `${dir}/prod-mosquito-net.jpg`,
+  kitchenAccessories: `${dir}/prod-kitchen-accessories.jpg`,
+  bathroomAccessories: `${dir}/prod-bathroom-accessories.jpg`,
+  basinArea: `${dir}/prod-basin-area.jpg`,
+  wcArea: `${dir}/prod-wc-area.jpg`,
+  showerArea: `${dir}/prod-shower-area.jpg`,
+  solar: `${dir}/prod-solar.jpg`,
 
   partnership: `${dir}/partnership-handshake.jpg`,
   villa: `${dir}/project-villa.jpg`,

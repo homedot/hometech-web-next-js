@@ -1,4 +1,5 @@
 import { isEmail } from "@/lib/utils";
+import { sendToSheet } from "@/lib/googleSheet";
 import type { Enquiry } from "@/types";
 
 const required: (keyof Enquiry)[] = ["name", "company", "phone", "email"];
@@ -23,8 +24,25 @@ export async function POST(request: Request) {
     return Response.json({ ok: false, error: "Please enter a valid email" }, { status: 422 });
   }
 
-  // TODO: forward to CRM / email provider (keys go in .env.local)
-  console.log("[contact] new enquiry from", body.company);
+  const enquiry = body as Enquiry;
+  const saved = await sendToSheet(
+    {
+      type: "enquiry",
+      name: enquiry.name.trim(),
+      company: enquiry.company.trim(),
+      phone: enquiry.phone.trim(),
+      email: enquiry.email.trim(),
+      service: enquiry.service?.trim() ?? "",
+      message: enquiry.message?.trim() ?? "",
+    },
+    "contact",
+  );
+  if (!saved) {
+    return Response.json(
+      { ok: false, error: "Could not send your enquiry. Please try again or call us." },
+      { status: 502 },
+    );
+  }
 
   return Response.json({ ok: true });
 }

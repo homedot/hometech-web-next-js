@@ -1,5 +1,6 @@
 import { isEmail } from "@/lib/utils";
 import { validateCv } from "@/lib/careers";
+import { fileToSheetFile, sendToSheet } from "@/lib/googleSheet";
 
 const required = ["name", "email", "phone", "role", "experience"] as const;
 
@@ -57,9 +58,29 @@ export async function POST(request: Request) {
 
   const reference = `HCS-${Date.now().toString(36).toUpperCase().slice(-6)}`;
 
-  // TODO: send to HR (email provider / ATS) with the CV attached — keys go in .env.local.
-  // Until then the application is only logged and the CV is discarded.
-  console.log("[careers] application", reference, "for", text("role"));
+  // Row goes to the "Careers" tab; the CV is saved to Google Drive and linked in the row
+  const saved = await sendToSheet(
+    {
+      type: "career",
+      reference,
+      name: text("name"),
+      email: text("email"),
+      phone: text("phone"),
+      location: text("location"),
+      role: text("role"),
+      experience: text("experience"),
+      linkedin: link,
+      message: text("message"),
+      file: await fileToSheetFile(cv as File),
+    },
+    "careers",
+  );
+  if (!saved) {
+    return Response.json(
+      { ok: false, error: "Could not send your application. Please try again." },
+      { status: 502 },
+    );
+  }
 
   return Response.json({ ok: true, reference });
 }

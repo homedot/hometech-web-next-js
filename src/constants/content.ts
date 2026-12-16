@@ -122,6 +122,110 @@ export const products: Product[] = [
       "Steel, cement, blocks and waterproofing supplied against your BOQ with locked pricing schedules.",
     highlights: ["Locked price schedules", "BOQ-based supply", "Quality certificates"],
   },
+  {
+    id: "mosquito-nets",
+    name: "Mosquito Nets & Insect Screens",
+    image: images.mosquitoNet,
+    summary:
+      "Made-to-measure insect screens for windows, doors and balconies, measured and fitted unit by unit across your project.",
+    highlights: [
+      "Fixed & sliding window screens",
+      "Pleated & roller door nets",
+      "Magnetic & velcro frames",
+      "Fiberglass & SS mesh options",
+      "Balcony & ventilator screens",
+      "Measure-and-fit service",
+    ],
+  },
+  {
+    id: "kitchen-accessories",
+    name: "Kitchen Accessories",
+    image: images.kitchenAccessories,
+    summary:
+      "Modular kitchen hardware and fittings, from drawer organisers to sinks and taps, supplied as per-unit kitchen kits.",
+    highlights: [
+      "Cutlery & plate baskets",
+      "Tall units & corner carousels",
+      "Soft-close channels & hinges",
+      "Kitchen sinks & sink mixers",
+      "Wall-mounted rails & racks",
+      "Bottle pull-outs & waste bins",
+    ],
+  },
+  {
+    id: "bathroom-accessories",
+    name: "Bathroom Accessories",
+    image: images.bathroomAccessories,
+    summary:
+      "Chrome and stainless steel bathroom accessories, matched across basin, WC and shower areas in every unit.",
+    highlights: [
+      "Towel rings & towel racks (600mm)",
+      "Tumbler holders (chrome)",
+      "Soap dish holders",
+      "Corner glass shelves with bracket",
+      "Toilet roll holders (SS flap)",
+      "WC brush holders",
+    ],
+  },
+  {
+    id: "basin-area",
+    name: "Basin Area Fittings",
+    image: images.basinArea,
+    summary:
+      "Complete wash-basin packages, with the basin, tap, waste, connections and mirror in one order per bathroom.",
+    highlights: [
+      "Table-top wash basins",
+      "Tall-boy basin taps",
+      "Pop-up waste couplings (full / half thread)",
+      "450mm braided connection tubes",
+      "Angle valves with wall flange",
+      "Multicolour touch LED mirrors",
+    ],
+  },
+  {
+    id: "wc-area",
+    name: "WC & Flush Systems",
+    image: images.wcArea,
+    summary:
+      "Wall-hung WCs with concealed cisterns and flush plates, plus the fittings that finish the WC area.",
+    highlights: [
+      "Rimless wall-hung EWC with soft-close seat",
+      "Slim concealed cistern with mounting frame",
+      "Control / flush plates",
+      "Health faucets (8mm, 1m hose, wall hook)",
+      "Angular stop cocks with wall flange",
+    ],
+  },
+  {
+    id: "shower-area",
+    name: "Shower Area Fittings",
+    image: images.showerArea,
+    summary:
+      "Rain showers, diverters and hand-shower sets that turn the shower area into a finished, ready-to-hand-over space.",
+    highlights: [
+      "200mm overhead rain showers (SS)",
+      "600mm shower arms with flange",
+      "Single-lever high-flow diverters (concealed + exposed kit)",
+      "Bath spouts with hand-shower button",
+      "100mm hand showers & 1.5m flexible tubes",
+      "Premium hand-shower wall brackets",
+    ],
+  },
+  {
+    id: "solar",
+    name: "Solar Energy Systems",
+    image: images.solar,
+    summary:
+      "Rooftop solar power and solar water heating for villas, apartments and common areas, supplied and installed to suit each project.",
+    highlights: [
+      "On-grid, off-grid & hybrid rooftop systems",
+      "Mono PERC & bifacial solar panels",
+      "Solar inverters & battery storage",
+      "Solar water heaters",
+      "Solar street & garden lights",
+      "Mounting structures & net-metering support",
+    ],
+  },
 ];
 
 export const partnerships: Partnership[] = [
