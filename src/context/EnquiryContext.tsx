@@ -12,11 +12,17 @@ type EnquiryContextValue = {
   draft: EnquiryDraft;
   setDraft: (draft: Partial<EnquiryDraft>) => void;
   requestPrice: (productName: string) => void;
+  /** Pre-fill the contact form from any button, e.g. "Request a Digital Audit" */
+  prefill: (draft: EnquiryDraft) => void;
+  /** True right after a "Request Price" click, until the contact form has shown it */
+  highlightPending: boolean;
+  clearHighlight: () => void;
 };
 
 const EnquiryContext = createContext<EnquiryContextValue | null>(null);
 
-const initialDraft: EnquiryDraft = { service: serviceOptions[0], message: "" };
+// No service picked up front: the form shows "Select a service" until the visitor chooses
+const initialDraft: EnquiryDraft = { service: "", message: "" };
 
 /**
  * Lets any "Request Price" button pre-fill the contact form,
@@ -24,22 +30,34 @@ const initialDraft: EnquiryDraft = { service: serviceOptions[0], message: "" };
  */
 export function EnquiryProvider({ children }: { children: React.ReactNode }) {
   const [draft, setDraftState] = useState(initialDraft);
+  const [highlightPending, setHighlightPending] = useState(false);
+  const clearHighlight = useCallback(() => setHighlightPending(false), []);
 
   const setDraft = useCallback((next: Partial<EnquiryDraft>) => {
     setDraftState((prev) => ({ ...prev, ...next }));
   }, []);
 
-  const requestPrice = useCallback(
-    (productName: string) => {
-      setDraft({
-        service: serviceOptions[0],
-        message: `Requesting B2B wholesale pricing for ${productName}.`,
-      });
+  const prefill = useCallback(
+    (next: EnquiryDraft) => {
+      setDraft(next);
+      setHighlightPending(true);
     },
     [setDraft],
   );
 
-  const value = useMemo(() => ({ draft, setDraft, requestPrice }), [draft, setDraft, requestPrice]);
+  const requestPrice = useCallback(
+    (productName: string) =>
+      prefill({
+        service: serviceOptions[0],
+        message: `Requesting B2B wholesale pricing for ${productName}.`,
+      }),
+    [prefill],
+  );
+
+  const value = useMemo(
+    () => ({ draft, setDraft, requestPrice, prefill, highlightPending, clearHighlight }),
+    [draft, setDraft, requestPrice, prefill, highlightPending, clearHighlight],
+  );
 
   return <EnquiryContext value={value}>{children}</EnquiryContext>;
 }

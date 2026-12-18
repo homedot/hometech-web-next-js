@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { mainNav } from "@/constants/site";
@@ -8,12 +7,11 @@ import { useScrolled } from "@/hooks/useScrolled";
 import { cn } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { SectionLink } from "@/components/ui/SectionLink";
 import { Logo } from "./Logo";
 
-// Only links that point at a home-page section take part in scroll spy
-const sectionIds = mainNav
-  .filter((link) => link.href.startsWith("/#"))
-  .map((link) => link.href.slice(2));
+// Home-page sections the scroll spy watches; page links like /about have no section
+const sectionIds = mainNav.map((link) => link.href.split("#")[1]).filter(Boolean);
 
 export function Navbar() {
   const pathname = usePathname();
@@ -50,10 +48,9 @@ export function Navbar() {
   }, [menuOpen]);
 
   const isActive = (href: string) => {
-    // Links to their own page (e.g. /careers) are active on that route
-    if (!href.startsWith("/#")) return pathname.startsWith(href);
-    if (!isHome)
-      return href === "/#products" && pathname.startsWith("/products");
+    // Page links (/about, /careers) light up on their own page
+    if (!href.includes("#")) return pathname === href || pathname.startsWith(`${href}/`);
+    if (!isHome) return href === "/#products" && pathname.startsWith("/products");
     return href.endsWith(`#${activeId}`);
   };
 
@@ -73,7 +70,7 @@ export function Navbar() {
           scrolled ? "py-3" : "py-gutter-md",
         )}
       >
-        <Link
+        <SectionLink
           href="/#home"
           className="relative flex shrink-0 items-center"
           onClick={() => setMenuOpen(false)}
@@ -93,17 +90,17 @@ export function Navbar() {
               !solid && "opacity-0",
             )}
           />
-        </Link>
+        </SectionLink>
 
-        <ul className="hidden items-center gap-gutter-lg lg:flex">
+        <ul className="hidden items-center gap-gutter-md lg:flex xl:gap-gutter-lg">
           {mainNav.map((link) => {
             const active = isActive(link.href);
             return (
               <li key={link.href}>
-                <Link
+                <SectionLink
                   href={link.href}
                   className={cn(
-                    "group relative py-1 font-label text-label-md transition-colors duration-200",
+                    "group relative whitespace-nowrap py-1 font-label text-label-md transition-colors duration-200",
                     active
                       ? "text-warm-gold"
                       : solid
@@ -121,7 +118,7 @@ export function Navbar() {
                         : "scale-x-0 group-hover:scale-x-100",
                     )}
                   />
-                </Link>
+                </SectionLink>
               </li>
             );
           })}
@@ -170,7 +167,7 @@ export function Navbar() {
               )}
               style={{ transitionDelay: menuOpen ? `${80 + i * 40}ms` : "0ms" }}
             >
-              <Link
+              <SectionLink
                 href={link.href}
                 onClick={() => setMenuOpen(false)}
                 className={cn(
@@ -183,7 +180,7 @@ export function Navbar() {
                   name="arrow_forward"
                   className="text-body-md opacity-40"
                 />
-              </Link>
+              </SectionLink>
             </li>
           ))}
           <li className="py-gutter-lg sm:hidden">
@@ -197,6 +194,8 @@ export function Navbar() {
           </li>
         </ul>
       </div>
+
+
     </header>
   );
 }

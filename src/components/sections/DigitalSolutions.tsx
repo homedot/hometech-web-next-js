@@ -1,18 +1,42 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
-import { digitalTabs } from "@/constants/content";
+import { useEffect, useState } from "react";
+import { digitalTabs, serviceOptions } from "@/constants/content";
+import { useEnquiry } from "@/context/EnquiryContext";
 import { cn } from "@/lib/utils";
 import type { DigitalTabKey } from "@/types";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { SECTION_NAVIGATE_EVENT, SectionLink, type SectionNavigateDetail } from "@/components/ui/SectionLink";
 
 export function DigitalSolutions() {
   const [activeKey, setActiveKey] = useState<DigitalTabKey>("web");
   const tab = digitalTabs.find((t) => t.key === activeKey)!;
+  const { prefill } = useEnquiry();
+
+  // Each tab maps to the matching option in the contact form's Service list
+  const auditService: Record<DigitalTabKey, string> = {
+    web: "Web Development",
+    marketing: "Digital Marketing",
+    content: "Content Creation",
+  };
+  const requestAudit = () => {
+    const service = serviceOptions.find((o) => o === auditService[tab.key]) ?? serviceOptions[0];
+    prefill({ service, message: `Requesting a digital audit for ${tab.title.toLowerCase()}.` });
+  };
+
+  // "Learn more" on a service card can ask for a specific tab
+  useEffect(() => {
+    const onNavigate = (e: Event) => {
+      const { id, tab } = (e as CustomEvent<SectionNavigateDetail>).detail;
+      const match = digitalTabs.find((t) => t.key === tab);
+      if (id === "digital-solutions" && match) setActiveKey(match.key);
+    };
+    window.addEventListener(SECTION_NAVIGATE_EVENT, onNavigate);
+    return () => window.removeEventListener(SECTION_NAVIGATE_EVENT, onNavigate);
+  }, []);
 
   return (
     <section id="digital-solutions" className="bg-light-surface py-section-xl">
@@ -60,13 +84,14 @@ export function DigitalSolutions() {
             <div key={`text-${tab.key}`} className="flex animate-fade-swap flex-col gap-gutter-md lg:col-span-5">
               <h3 className="font-headline text-headline-sm text-deep-navy">{tab.title}</h3>
               <p className="font-body text-body-md text-light-on-surface-variant">{tab.description}</p>
-              <Link
+              <SectionLink
                 href="/#contact"
+                onClick={requestAudit}
                 className="group inline-flex items-center gap-gutter-xs self-start font-label text-label-lg text-deep-navy hover:text-secondary-40"
               >
                 <span>Request a Digital Audit</span>
                 <Icon name="arrow_forward" className="transition-transform duration-300 group-hover:translate-x-1" />
-              </Link>
+              </SectionLink>
             </div>
 
             {/* Laptop + phone mockup */}

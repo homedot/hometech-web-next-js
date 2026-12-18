@@ -30,6 +30,7 @@ export const images = {
   digitalContentMobile: `${dir}/digital-content-mobile.jpg`,
 
 
-  avatarDaniel: `${dir}/avatar-daniel.jpg`,
-  avatarElena: `${dir}/avatar-elena.jpg`,
+  testimonialSolar: `${dir}/testimonial-solar.jpg`,
+  testimonialVinodKumar: `${dir}/testimonial-vinod-kumar.jpg`,
+  testimonialNistyMathew: `${dir}/testimonial-nisty-mathew.jpg`,
 } as const;

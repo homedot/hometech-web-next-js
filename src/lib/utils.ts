@@ -9,7 +9,25 @@ export function formatNumber(value: number) {
   return new Intl.NumberFormat("en-US").format(value);
 }
 
-export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+/** onInput for email boxes: an address never contains spaces, so drop them as they are typed or pasted */
+export function stripSpaces(e: { currentTarget: { value: string } }) {
+  const input = e.currentTarget;
+  const clean = input.value.replace(/\s+/g, "");
+  if (clean !== input.value) input.value = clean;
+}
+
+/** onBlur for text boxes: remove leading/trailing spaces, so "   " also fails `required` */
+export function trimValue(e: { currentTarget: { value: string } }) {
+  const input = e.currentTarget;
+  const clean = input.value.trim();
+  if (clean !== input.value) input.value = clean;
+}
+
+/** name@domain.tld, with a top-level domain of at least 2 letters and no spaces */
+export const isEmail = (value: string) => /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[a-z]{2,}$/i.test(value);
+
+/** "+91 9876543210": country code, a space, then 6–14 digits */
+export const isPhone = (value: string) => /^\+\d{1,4} \d{6,14}$/.test(value);
 
 /** 858000 → "8.6 lakh views", 54000 → "54K views" */
 export function formatViews(views: number) {

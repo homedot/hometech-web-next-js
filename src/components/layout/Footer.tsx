@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { footerLinks, siteConfig } from "@/constants/site";
 import { Logo } from "./Logo";
-import { NewsletterForm } from "./NewsletterForm";
+import { SectionLink } from "@/components/ui/SectionLink";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 
 export function Footer() {
@@ -21,18 +20,14 @@ export function Footer() {
           <FooterColumn title="Services" links={footerLinks.services} />
           <div className="flex flex-col gap-gutter-sm">
             <h3 className="mb-gutter-xs font-headline text-title-md text-warm-gold">
-              B2B Newsletter
+              Follow Us
             </h3>
-            <NewsletterForm />
-            <p className="pt-gutter-sm font-label text-label-sm text-neutral-80">
-              Follow us
-            </p>
             <SocialLinks />
           </div>
         </div>
         <div className="flex flex-col items-center justify-between gap-gutter-md pt-gutter-lg sm:flex-row">
           <p className="font-body text-body-sm text-neutral-80">
-            © 2026 {siteConfig.name}. B2B Partner Network.
+            © 2026 {siteConfig.name}
           </p>
         </div>
       </div>
@@ -53,13 +48,16 @@ function FooterColumn({
         {title}
       </h3>
       {links.map((link) => (
-        <Link
+        // Only the text slides on hover; moving the link itself pulled it out from under the cursor
+        <SectionLink
           key={link.label}
           href={link.href}
-          className="w-fit font-body text-body-sm text-neutral-80 transition-all duration-200 hover:translate-x-1 hover:text-pure-white"
+          className="group w-fit py-0.5 font-body text-body-sm text-neutral-80 transition-colors duration-200 hover:text-pure-white"
         >
-          {link.label}
-        </Link>
+          <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">
+            {link.label}
+          </span>
+        </SectionLink>
       ))}
     </div>
   );

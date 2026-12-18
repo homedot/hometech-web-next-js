@@ -28,6 +28,7 @@ export const siteConfig = {
 
 export const mainNav: NavLink[] = [
   { label: "Home", href: "/#home" },
+  { label: "About", href: "/about" },
   { label: "Services", href: "/#services" },
   { label: "Products", href: "/#products" },
   { label: "Partnerships", href: "/#partnerships" },
@@ -49,11 +50,12 @@ export const footerLinks = {
     { label: "Careers", href: "/careers" },
   ],
   services: [
-    { label: "Products & Trading", href: "/#services" },
-    { label: "Professional Services", href: "/#services" },
-    { label: "Partnerships & Affiliations", href: "/#services" },
-    { label: "Real Estate Marketing", href: "/#services" },
-    { label: "Web, Digital & Content", href: "/#services" },
+    // Same destinations as the "What We Do" cards
+    { label: "Products & Trading", href: "/#products" },
+    { label: "Professional Services", href: "/#contact" },
+    { label: "Partnerships & Affiliations", href: "/#partnerships" },
+    { label: "Real Estate Marketing", href: "/#real-estate" },
+    { label: "Web, Digital & Content", href: "/#digital-solutions" },
   ],
   // Official profiles, as linked from our YouTube channel
   social: [

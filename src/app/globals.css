@@ -107,6 +107,8 @@
   --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
   --animate-shimmer: shimmer 2.4s linear infinite;
   --animate-fade-swap: fade-swap 0.5s var(--ease-smooth) both;
+  --animate-shake: shake 0.4s var(--ease-smooth);
+  --animate-highlight: highlight 2.2s var(--ease-smooth);
 
   @keyframes float {
     0%, 100% { transform: translateY(0); }
@@ -144,6 +146,17 @@
   @keyframes shimmer {
     from { background-position: -200% 0; }
     to { background-position: 200% 0; }
+  }
+  @keyframes highlight {
+    0%, 60% { border-color: var(--color-warm-gold); box-shadow: 0 0 0 4px rgb(201 162 77 / 0.35); }
+    100% { box-shadow: 0 0 0 4px rgb(201 162 77 / 0); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-3px); }
+    80% { transform: translateX(2px); }
   }
   @keyframes fade-swap {
     from { opacity: 0; transform: translateY(10px); filter: blur(4px); }

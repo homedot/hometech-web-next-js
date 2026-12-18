@@ -1,8 +1,8 @@
-import { isEmail } from "@/lib/utils";
+import { isEmail, isPhone } from "@/lib/utils";
 import { sendToSheet } from "@/lib/googleSheet";
 import type { Enquiry } from "@/types";
 
-const required: (keyof Enquiry)[] = ["name", "company", "phone", "email"];
+const required: (keyof Enquiry)[] = ["name", "company", "phone", "email", "service"];
 
 export async function POST(request: Request) {
   let body: Partial<Enquiry>;
@@ -20,8 +20,15 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!isEmail(body.email!)) {
+  if (!isEmail(body.email!.toString().trim())) {
     return Response.json({ ok: false, error: "Please enter a valid email" }, { status: 422 });
+  }
+
+  if (!isPhone(body.phone!.toString().trim())) {
+    return Response.json(
+      { ok: false, error: "Please enter a valid phone number with country code" },
+      { status: 422 },
+    );
   }
 
   const enquiry = body as Enquiry;

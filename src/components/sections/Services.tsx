@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { services } from "@/constants/content";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
+import { SectionLink } from "@/components/ui/SectionLink";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
@@ -30,8 +30,9 @@ export function Services() {
                   <p className="font-body text-body-sm text-light-on-surface-variant">{service.description}</p>
                 </div>
 
-                <Link
+                <SectionLink
                   href={service.href}
+                  tab={service.tab}
                   className="inline-flex items-center gap-gutter-xs font-label text-label-md text-deep-navy transition-colors group-hover:text-secondary-40"
                 >
                   <span>Learn more</span>
@@ -39,7 +40,7 @@ export function Services() {
                     name="arrow_forward"
                     className="text-body-md transition-transform duration-300 group-hover:translate-x-1"
                   />
-                </Link>
+                </SectionLink>
               </SpotlightCard>
             </Reveal>
           ))}

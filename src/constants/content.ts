@@ -53,6 +53,7 @@ export const services: Service[] = [
       "High-converting developer websites, interactive floor-plan portals, and CRM lead capture systems.",
     icon: "code",
     href: "/#digital-solutions",
+    tab: "web",
   },
   {
     title: "Digital Marketing",
@@ -60,6 +61,7 @@ export const services: Service[] = [
       "Performance search, Meta, and LinkedIn ad campaigns tailored for builders and commercial developers.",
     icon: "campaign",
     href: "/#digital-solutions",
+    tab: "marketing",
   },
   {
     title: "Content Creation",
@@ -80,7 +82,11 @@ export const products: Product[] = [
     image: images.tiles,
     summary:
       "Vitrified, porcelain and natural stone flooring sourced in project volumes, with batch-matched shades across every tower.",
-    highlights: ["Batch-matched lots", "Large-format slabs", "On-site delivery scheduling"],
+    highlights: [
+      "Batch-matched lots",
+      "Large-format slabs",
+      "On-site delivery scheduling",
+    ],
   },
   {
     id: "sanitary-plumbing",
@@ -88,7 +94,11 @@ export const products: Product[] = [
     image: images.sanitary,
     summary:
       "Sanitaryware, CP fittings and concealed plumbing systems from tier-one brands at wholesale developer pricing.",
-    highlights: ["Brand-authorised supply", "Warranty handled by us", "Spec-sheet support"],
+    highlights: [
+      "Brand-authorised supply",
+      "Warranty handled by us",
+      "Spec-sheet support",
+    ],
   },
   {
     id: "architectural-lighting",
@@ -96,7 +106,11 @@ export const products: Product[] = [
     image: images.lighting,
     summary:
       "Facade, landscape and interior lighting packages, planned with your consultants and delivered floor by floor.",
-    highlights: ["Lighting layouts", "Energy-rated fixtures", "Facade & landscape"],
+    highlights: [
+      "Lighting layouts",
+      "Energy-rated fixtures",
+      "Facade & landscape",
+    ],
   },
   {
     id: "paints-fittings",
@@ -112,7 +126,11 @@ export const products: Product[] = [
     image: images.smartHome,
     summary:
       "Pre-wired automation, access control and video door phones packaged for multi-family and villa projects.",
-    highlights: ["Per-unit packages", "Installation teams", "Buyer handover kits"],
+    highlights: [
+      "Per-unit packages",
+      "Installation teams",
+      "Buyer handover kits",
+    ],
   },
   {
     id: "structural-materials",
@@ -120,7 +138,11 @@ export const products: Product[] = [
     image: images.structural,
     summary:
       "Steel, cement, blocks and waterproofing supplied against your BOQ with locked pricing schedules.",
-    highlights: ["Locked price schedules", "BOQ-based supply", "Quality certificates"],
+    highlights: [
+      "Locked price schedules",
+      "BOQ-based supply",
+      "Quality certificates",
+    ],
   },
   {
     id: "mosquito-nets",
@@ -237,7 +259,8 @@ export const partnerships: Partnership[] = [
   },
   {
     title: "Co-Marketing Campaigns",
-    description: "Shared digital lead funnels and architectural product launch spotlights.",
+    description:
+      "Shared digital lead funnels and architectural product launch spotlights.",
     icon: "hub",
   },
   {
@@ -297,19 +320,23 @@ export const digitalTabs: DigitalTab[] = [
 export const workSteps: Step[] = [
   {
     title: "Consult",
-    description: "Audit your project BOQ, material timelines, or developer marketing goals.",
+    description:
+      "Audit your project BOQ, material timelines, or developer marketing goals.",
   },
   {
     title: "Plan",
-    description: "Lock wholesale pricing schedules, affiliate terms, or digital campaign roadmaps.",
+    description:
+      "Lock wholesale pricing schedules, affiliate terms, or digital campaign roadmaps.",
   },
   {
     title: "Execute",
-    description: "Coordinate site deliveries, launch ad funnels, and deploy web & video assets.",
+    description:
+      "Coordinate site deliveries, launch ad funnels, and deploy web & video assets.",
   },
   {
     title: "Support",
-    description: "Dedicated B2B account management for repeat developments and scaling.",
+    description:
+      "Dedicated B2B account management for repeat developments and scaling.",
   },
 ];
 
@@ -318,7 +345,12 @@ export const workSteps: Step[] = [
 
 // Embedding is switched off for these in YouTube Studio, so they can't play on our site.
 // Turn on "Allow embedding" for a video (Studio → Details → Show more → License) and remove it here.
-const embeddingDisabled = new Set(["hGnPy3GxUOI", "igNruHrUikk", "BRc7-n8GYzg", "WXTE618DYIQ"]);
+const embeddingDisabled = new Set([
+  "hGnPy3GxUOI",
+  "igNruHrUikk",
+  "BRc7-n8GYzg",
+  "WXTE618DYIQ",
+]);
 
 const yt = (
   youtubeId: string,
@@ -340,69 +372,291 @@ const yt = (
 });
 
 export const videos: Video[] = [
-  yt("BnVO4IiZTJE", "8:47", 282000, "Home Tips", "Washbasin in the Dining Room — Is It a Headache for You?", "Dining Room Washbasin Problems"),
-  yt("hGnPy3GxUOI", "8:55", 858000, "Interior", "How to Interior Design a House on a Low Budget", "Low-Budget Interior Design Tips"),
-  yt("lmj5JDhxl7s", "7:25", 684000, "Repairs", "Dampness on Your Walls? Remedies for Wall Peeling", "Damp Walls? Here's the Fix"),
-  yt("WfSVlbu5AUY", "12:23", 608000, "Repairs", "Moisture on the Walls of Your House? Understanding Capillary Action", "Wall Moisture & Capillary Action"),
-  yt("708eBd2S5So", "9:39", 582000, "Roofing", "Roofing — New Ways to Cut Costs", "Modern Roofing That Cuts Costs"),
-  yt("W7rQIFck0mk", "11:20", 503000, "Landscaping", "Natural Paving Stone Laying — Granite for Your Yard", "Laying Natural Paving Stone"),
-  yt("bUGIVJVbMcI", "16:22", 473000, "Home Tour", "A 77 sq ft House — Can You Believe It?", "A 77 sq ft House!"),
-  yt("igNruHrUikk", "9:35", 452000, "Painting", "Things to Take Care of While Painting Your Home", "Home Painting: What to Watch For"),
-  yt("fCH44NSk00A", "10:11", 351000, "Home Tips", "An Easy Way to Reduce the Temperature Inside Your Home", "Easy Way to Cool Your Home"),
-  yt("PZ6y3IMCKyU", "7:08", 302000, "Interior", "How to Build a Beautiful Staircase on a Low Budget", "Beautiful Staircase on a Budget"),
-  yt("GWrcxiMn-Ls", "21:54", 279000, "Home Tour", "1,300 sq ft Compact Home on 2 Cents of Land — Home Tour", "1,300 sq ft Compact Home Tour", "hqdefault"),
-  yt("cl1ziEsq9_w", "7:20", 277000, "Landscaping", "How to Make a Beautiful Courtyard for Your Home", "Designing a Beautiful Courtyard"),
-  yt("9P7jkNg7qrI", "30:19", 273000, "Solar & Energy", "Solar Truss Roof — Solar Panels with Inverter, Battery & KSEB Subsidy", "Solar Truss Roof & KSEB Subsidy"),
-  yt("-Ef7KM4fa94", "8:07", 256000, "Exterior", "Sit-Out Design Ideas for Kerala Homes", "Sit-Out Design Ideas"),
-  yt("OUlg83OPwlg", "7:04", 241000, "Kitchen", "Best Practices to Follow While Designing a Kitchen", "Kitchen Design Best Practices"),
-  yt("xysf73wnbvw", "9:36", 239000, "Interior", "How to Build a Beautiful Handrail on a Low Budget", "Beautiful Handrails on a Budget"),
-  yt("BRc7-n8GYzg", "6:06", 218000, "Flooring", "Things to Take Care of While Flooring", "Flooring: What to Watch For"),
-  yt("ertWTfKlHqc", "21:18", 218000, "Construction", "Home Extension — Budget First-Floor Construction in Kerala", "Budget First-Floor Extension"),
-  yt("k-Zd3XC1Wjw", "7:39", 206000, "Doors & Windows", "All About Steel Doors", "All About Steel Doors"),
-  yt("CuqlZU6WtWs", "4:13", 201000, "Interior", "A Low-Cost Substitute for Wood in Interiors — at Half the Cost", "Low-Cost Substitute for Wood"),
-  yt("lYRknJFMH1k", "9:46", 187000, "Repairs", "How to Fix Wall Cracks", "How to Fix Wall Cracks"),
-  yt("WXTE618DYIQ", "5:56", 183000, "Construction", "How to Build a Home Fast at the Lowest Cost", "Fast, Low-Budget Construction"),
-  yt("3LbIqBa2ssA", "7:42", 181000, "Construction", "Things to Take Care of While Laying the Foundation", "Foundation: What to Watch For"),
-  yt("cKNnbFQs0hM", "12:37", 164000, "Bathroom", "How to Make Your Bathroom Beautiful", "Making Your Bathroom Beautiful"),
-  yt("0w2c5ngLVKU", "12:21", 161000, "Interior", "How to Make Your Living Room Beautiful", "Living Room Makeover Ideas"),
-  yt("Xu8yqB5JQ3c", "8:21", 158000, "Landscaping", "Modern Courtyard Design Ideas — Small Indoor Gardens", "Courtyard & Indoor Garden Ideas"),
-  yt("sV1O4YMZhAA", "8:45", 155000, "Landscaping", "Landscaping for ₹15 — Garden, Lawn & Pearl Grass Fixing", "Lawn Making for ₹15"),
-  yt("IfvpNIW6W5s", "11:35", 141000, "Exterior", "Gate Design Ideas, Models & Costs in Kerala", "Gate Designs & Costs"),
-  yt("7VckCJndzpw", "9:38", 141000, "Interior", "Modern TV Unit Design on a Budget", "Modern Budget TV Units"),
-  yt("AchKFxrQE3E", "9:09", 135000, "Flooring", "Stop Tiles from Peeling Off with This Simple Trick", "Stop Tiles from Peeling Off"),
+  yt(
+    "BnVO4IiZTJE",
+    "8:47",
+    282000,
+    "Home Tips",
+    "Washbasin in the Dining Room — Is It a Headache for You?",
+    "Dining Room Washbasin Problems",
+  ),
+  yt(
+    "hGnPy3GxUOI",
+    "8:55",
+    858000,
+    "Interior",
+    "How to Interior Design a House on a Low Budget",
+    "Low-Budget Interior Design Tips",
+  ),
+  yt(
+    "lmj5JDhxl7s",
+    "7:25",
+    684000,
+    "Repairs",
+    "Dampness on Your Walls? Remedies for Wall Peeling",
+    "Damp Walls? Here's the Fix",
+  ),
+  yt(
+    "WfSVlbu5AUY",
+    "12:23",
+    608000,
+    "Repairs",
+    "Moisture on the Walls of Your House? Understanding Capillary Action",
+    "Wall Moisture & Capillary Action",
+  ),
+  yt(
+    "708eBd2S5So",
+    "9:39",
+    582000,
+    "Roofing",
+    "Roofing — New Ways to Cut Costs",
+    "Modern Roofing That Cuts Costs",
+  ),
+  yt(
+    "W7rQIFck0mk",
+    "11:20",
+    503000,
+    "Landscaping",
+    "Natural Paving Stone Laying — Granite for Your Yard",
+    "Laying Natural Paving Stone",
+  ),
+  yt(
+    "bUGIVJVbMcI",
+    "16:22",
+    473000,
+    "Home Tour",
+    "A 77 sq ft House — Can You Believe It?",
+    "A 77 sq ft House!",
+  ),
+  yt(
+    "igNruHrUikk",
+    "9:35",
+    452000,
+    "Painting",
+    "Things to Take Care of While Painting Your Home",
+    "Home Painting: What to Watch For",
+  ),
+  yt(
+    "fCH44NSk00A",
+    "10:11",
+    351000,
+    "Home Tips",
+    "An Easy Way to Reduce the Temperature Inside Your Home",
+    "Easy Way to Cool Your Home",
+  ),
+  yt(
+    "PZ6y3IMCKyU",
+    "7:08",
+    302000,
+    "Interior",
+    "How to Build a Beautiful Staircase on a Low Budget",
+    "Beautiful Staircase on a Budget",
+  ),
+  yt(
+    "GWrcxiMn-Ls",
+    "21:54",
+    279000,
+    "Home Tour",
+    "1,300 sq ft Compact Home on 2 Cents of Land — Home Tour",
+    "1,300 sq ft Compact Home Tour",
+    "hqdefault",
+  ),
+  yt(
+    "cl1ziEsq9_w",
+    "7:20",
+    277000,
+    "Landscaping",
+    "How to Make a Beautiful Courtyard for Your Home",
+    "Designing a Beautiful Courtyard",
+  ),
+  yt(
+    "9P7jkNg7qrI",
+    "30:19",
+    273000,
+    "Solar & Energy",
+    "Solar Truss Roof — Solar Panels with Inverter, Battery & KSEB Subsidy",
+    "Solar Truss Roof & KSEB Subsidy",
+  ),
+  yt(
+    "-Ef7KM4fa94",
+    "8:07",
+    256000,
+    "Exterior",
+    "Sit-Out Design Ideas for Kerala Homes",
+    "Sit-Out Design Ideas",
+  ),
+  yt(
+    "OUlg83OPwlg",
+    "7:04",
+    241000,
+    "Kitchen",
+    "Best Practices to Follow While Designing a Kitchen",
+    "Kitchen Design Best Practices",
+  ),
+  yt(
+    "xysf73wnbvw",
+    "9:36",
+    239000,
+    "Interior",
+    "How to Build a Beautiful Handrail on a Low Budget",
+    "Beautiful Handrails on a Budget",
+  ),
+  yt(
+    "BRc7-n8GYzg",
+    "6:06",
+    218000,
+    "Flooring",
+    "Things to Take Care of While Flooring",
+    "Flooring: What to Watch For",
+  ),
+  yt(
+    "ertWTfKlHqc",
+    "21:18",
+    218000,
+    "Construction",
+    "Home Extension — Budget First-Floor Construction in Kerala",
+    "Budget First-Floor Extension",
+  ),
+  yt(
+    "k-Zd3XC1Wjw",
+    "7:39",
+    206000,
+    "Doors & Windows",
+    "All About Steel Doors",
+    "All About Steel Doors",
+  ),
+  yt(
+    "CuqlZU6WtWs",
+    "4:13",
+    201000,
+    "Interior",
+    "A Low-Cost Substitute for Wood in Interiors — at Half the Cost",
+    "Low-Cost Substitute for Wood",
+  ),
+  yt(
+    "lYRknJFMH1k",
+    "9:46",
+    187000,
+    "Repairs",
+    "How to Fix Wall Cracks",
+    "How to Fix Wall Cracks",
+  ),
+  yt(
+    "WXTE618DYIQ",
+    "5:56",
+    183000,
+    "Construction",
+    "How to Build a Home Fast at the Lowest Cost",
+    "Fast, Low-Budget Construction",
+  ),
+  yt(
+    "3LbIqBa2ssA",
+    "7:42",
+    181000,
+    "Construction",
+    "Things to Take Care of While Laying the Foundation",
+    "Foundation: What to Watch For",
+  ),
+  yt(
+    "cKNnbFQs0hM",
+    "12:37",
+    164000,
+    "Bathroom",
+    "How to Make Your Bathroom Beautiful",
+    "Making Your Bathroom Beautiful",
+  ),
+  yt(
+    "0w2c5ngLVKU",
+    "12:21",
+    161000,
+    "Interior",
+    "How to Make Your Living Room Beautiful",
+    "Living Room Makeover Ideas",
+  ),
+  yt(
+    "Xu8yqB5JQ3c",
+    "8:21",
+    158000,
+    "Landscaping",
+    "Modern Courtyard Design Ideas — Small Indoor Gardens",
+    "Courtyard & Indoor Garden Ideas",
+  ),
+  yt(
+    "sV1O4YMZhAA",
+    "8:45",
+    155000,
+    "Landscaping",
+    "Landscaping for ₹15 — Garden, Lawn & Pearl Grass Fixing",
+    "Lawn Making for ₹15",
+  ),
+  yt(
+    "IfvpNIW6W5s",
+    "11:35",
+    141000,
+    "Exterior",
+    "Gate Design Ideas, Models & Costs in Kerala",
+    "Gate Designs & Costs",
+  ),
+  yt(
+    "7VckCJndzpw",
+    "9:38",
+    141000,
+    "Interior",
+    "Modern TV Unit Design on a Budget",
+    "Modern Budget TV Units",
+  ),
+  yt(
+    "AchKFxrQE3E",
+    "9:09",
+    135000,
+    "Flooring",
+    "Stop Tiles from Peeling Off with This Simple Trick",
+    "Stop Tiles from Peeling Off",
+  ),
 ];
 
 export const testimonials: Testimonial[] = [
   {
-    name: "Daniel Mercer",
-    role: "VP Procurement, Apex Developers",
+    // TODO: add the speaker's name and company once confirmed
+    name: "AFRA ENGINEERS",
+    role: "Headquartered in Ernakulam, Kerala",
     quote:
-      "“Hometech consolidated our tile, sanitaryware, and lighting procurement across three apartment towers while running the digital launch that sold 90% of units.”",
-    avatar: images.avatarDaniel,
+      "“We are a solar company headquartered in the Ernakulam region of Kerala. Previously, we relied on traditional marketing methods such as sales representatives, door-to-door visits, and exhibitions to generate leads. However, converting those leads into actual customers was a major challenge. That's when we came across the Home Tech channel, run by Francis sir, and decided to collaborate on a promotional video. The video was published around 6–7 months ago, and within just one week, we started receiving a remarkable response. We received a large number of genuine enquiries from across Kerala, making it much easier for our sales team to connect with potential customers and convert them into sales. The quality of leads helped us save valuable time and effort while reducing the need for a large sales team. Home Tech has given us an effective way to reach interested customers and improve our sales process. We believe this platform can be a valuable marketing partner for companies looking to generate genuine leads and grow their business.”",
+    avatar: images.testimonialSolar,
   },
   {
-    name: "Elena Rostova",
-    role: "Managing Director, Meridian Build Group",
+    name: "Ar. Nisty Mathew",
+    role: "Founder, Architecture & Interior Design Firm",
     quote:
-      "“Having one B2B partner for bulk finishing supplies, affiliate promotions, and our developer web portal cut our vendor overhead in half.”",
-    avatar: images.avatarElena,
+      "“I am Architect Nisty Mathew, founder of an architecture and interior design firm. Being featured on the Home Tech channel has been a wonderful experience and has brought me many genuine enquiries. Through my videos and home tours, people have been able to discover my work and connect with me not only for project enquiries but also for consultations, renovation advice, interior design ideas, and home planning guidance. I was introduced to Home Tech early in my career, when I was working as a junior architect, and it has played an important role in giving me valuable exposure. Home Tech is a great platform for young architects and entrepreneurs to showcase their work, build connections, and grow their businesses. The entire team, from Francis sir to everyone working behind the scenes, has always been very supportive and encouraging. I am truly grateful to Home Tech for the opportunities and support. Thank you, Home Tech!”",
+    avatar: images.testimonialNistyMathew,
+  },
+  {
+    name: "Vinod Kumar",
+    role: "Asiatic Pest Control Services",
+    quote:
+      "“I am Vinod Kumar, representing Asiatic Pest Control Services. One of our products, the pleated mosquito net, was featured on the Home Tech channel, and it was a great experience for our business. The video helped us reach customers who were genuinely interested in and looking for this particular product. We received a good number of enquiries and successfully converted many of them into business opportunities. As entrepreneurs, we may have several products and services to offer, but reaching the right end customers and communicating the value of our products is often the biggest challenge. Home Tech has excellent reach and provides an effective platform to showcase products, connect with potential customers, and generate genuine leads in a short time. We truly appreciate the support and exposure provided by the Home Tech team. Thank you, Home Tech!”",
+    avatar: images.testimonialVinodKumar,
   },
 ];
 
 export const careerPerks: Perk[] = [
   {
     title: "Real projects, early",
-    description: "Work on live builder accounts from your first month: site visits, launches and campaigns.",
+    description:
+      "Work on live builder accounts from your first month: site visits, launches and campaigns.",
     icon: "rocket_launch",
   },
   {
     title: "Learn across the trade",
-    description: "Products, services, marketing and digital under one roof, so you see how a project really runs.",
+    description:
+      "Products, services, marketing and digital under one roof, so you see how a project really runs.",
     icon: "school",
   },
   {
     title: "Grow with the team",
-    description: "Clear growth paths, regular reviews and mentors who have been on site themselves.",
+    description:
+      "Clear growth paths, regular reviews and mentors who have been on site themselves.",
     icon: "trending_up",
   },
 ];
@@ -414,27 +668,31 @@ export const jobOpenings: JobOpening[] = [
     department: "Sales",
     location: "Kakkanad, Kochi",
     type: "Full-time",
-    description: "Build relationships with builders and contractors and grow our product trading accounts.",
+    description:
+      "Build relationships with builders and contractors and grow our product trading accounts.",
   },
   {
     title: "Site Procurement Coordinator",
     department: "Operations",
     location: "Kakkanad, Kochi",
     type: "Full-time",
-    description: "Match BOQs to suppliers, track deliveries and keep project sites stocked on schedule.",
+    description:
+      "Match BOQs to suppliers, track deliveries and keep project sites stocked on schedule.",
   },
   {
     title: "Digital Marketing Specialist",
     department: "Marketing",
     location: "Kakkanad, Kochi",
     type: "Full-time",
-    description: "Plan and run Meta, Google and LinkedIn campaigns for real estate project launches.",
+    description:
+      "Plan and run Meta, Google and LinkedIn campaigns for real estate project launches.",
   },
   {
     title: "Video Editor & Content Creator",
     department: "Content",
     location: "Kakkanad, Kochi",
     type: "Full-time",
-    description: "Shoot and edit site reels, walkthroughs and videos for our YouTube channel.",
+    description:
+      "Shoot and edit site reels, walkthroughs and videos for our YouTube channel.",
   },
 ];

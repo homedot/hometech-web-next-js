@@ -8,6 +8,8 @@ export type Service = {
   description: string;
   icon: string;
   href: string;
+  /** Tab to open in the target section, if it has tabs. */
+  tab?: DigitalTabKey;
 };
 
 export type Product = {

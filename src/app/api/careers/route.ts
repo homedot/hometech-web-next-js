@@ -1,4 +1,5 @@
-import { isEmail } from "@/lib/utils";
+import { isEmail, isPhone } from "@/lib/utils";
+import { personName } from "@/lib/validation";
 import { validateCv } from "@/lib/careers";
 import { fileToSheetFile, sendToSheet } from "@/lib/googleSheet";
 
@@ -33,8 +34,18 @@ export async function POST(request: Request) {
     );
   }
 
+  const nameError = personName(text("name"));
+  if (nameError) return Response.json({ ok: false, error: nameError }, { status: 422 });
+
   if (!isEmail(text("email"))) {
     return Response.json({ ok: false, error: "Please enter a valid email" }, { status: 422 });
+  }
+
+  if (!isPhone(text("phone"))) {
+    return Response.json(
+      { ok: false, error: "Please enter a valid phone number with country code" },
+      { status: 422 },
+    );
   }
 
   const link = text("linkedin");

@@ -9,9 +9,13 @@ import {
   GENERAL_APPLICATION,
   validateCv,
 } from "@/lib/careers";
-import { cn } from "@/lib/utils";
+import { useFormValidation } from "@/hooks/useFormValidation";
+import { cn, stripSpaces, trimValue } from "@/lib/utils";
+import { email, optionalUrl, personName, requiredText } from "@/lib/validation";
 import { submitApplication } from "@/services/careers";
 import { Icon } from "@/components/ui/Icon";
+import { FieldError, invalidInputClass } from "@/components/ui/FieldError";
+import { phoneError, PhoneInput, withCountryCode } from "@/components/ui/PhoneInput";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -24,6 +28,24 @@ type ApplicationDialogProps = {
 const inputClass =
   "w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2.5 text-body-md text-deep-navy outline-none transition-all duration-200 placeholder:text-neutral-50 hover:border-neutral-80 focus:border-warm-gold focus:ring-4 focus:ring-warm-gold/15";
 
+const validators = {
+  name: personName,
+  email,
+  phone: (value: string, phoneCode = "+91") => phoneError(phoneCode, value.replace(/\D/g, "")),
+  role: requiredText("Please choose a position."),
+  experience: requiredText("Please select your experience."),
+  linkedin: optionalUrl,
+  consent: requiredText("Please agree so we can review your application."),
+};
+
+type FieldName = keyof typeof validators;
+
+// Order of the fields on screen, so the first problem gets the focus
+const fieldOrder: (FieldName | "cv")[] = ["name", "email", "phone", "role", "experience", "linkedin", "cv", "consent"];
+
+const fieldId = (name: string) => `application-${name}`;
+const errorId = (name: string) => `application-${name}-error`;
+
 export function ApplicationDialog({ role, roles, onClose }: ApplicationDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -33,6 +55,32 @@ export function ApplicationDialog({ role, roles, onClose }: ApplicationDialogPro
   const [cv, setCv] = useState<File | null>(null);
   const [cvError, setCvError] = useState("");
   const [dragging, setDragging] = useState(false);
+  const [cvShake, setCvShake] = useState(false);
+  const { errors, shaking, blur, input, validateAll, endShake } = useFormValidation(validators);
+
+  // Props for a text box or select: error state, ids for screen readers, and the checks
+  const control = (name: FieldName, opts: { noSpaces?: boolean; trim?: boolean } = {}) => ({
+    id: fieldId(name),
+    name,
+    "aria-invalid": !!errors[name] || undefined,
+    "aria-describedby": errors[name] ? errorId(name) : undefined,
+    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      if (opts.noSpaces) stripSpaces(e);
+      input(name, e.currentTarget.value);
+    },
+    onBlur: (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
+      if (opts.trim) trimValue(e);
+      blur(name, e.currentTarget.value);
+    },
+    className: cn(inputClass, errors[name] && invalidInputClass),
+  });
+
+  const fieldProps = (name: FieldName) => ({
+    id: fieldId(name),
+    error: errors[name],
+    shaking: shaking.has(name),
+    onShakeEnd: () => endShake(name),
+  });
 
   // Native <dialog> gives us focus trapping, Esc to close and a backdrop for free
   // Don't call dialog.close() in the cleanup: it fires a "close" event, which runs
@@ -61,16 +109,26 @@ export function ApplicationDialog({ role, roles, onClose }: ApplicationDialogPro
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const message = validateCv(cv);
-    if (message) {
-      setCvError(message);
+    const raw = new FormData(e.currentTarget);
+
+    // Check every field (and the CV) before sending
+    const invalid: string[] = validateAll(raw);
+    const cvMessage = validateCv(cv);
+    if (cvMessage) {
+      setCvError(cvMessage);
+      setCvShake(true);
+      invalid.push("cv");
+    }
+    const first = fieldOrder.find((name) => invalid.includes(name));
+    if (first) {
+      document.getElementById(fieldId(first))?.focus();
       return;
     }
 
     setStatus("sending");
     setError("");
 
-    const result = await submitApplication(new FormData(e.currentTarget));
+    const result = await submitApplication(withCountryCode(raw));
 
     if (result.ok) {
       setReference(result.reference);
@@ -136,31 +194,47 @@ export function ApplicationDialog({ role, roles, onClose }: ApplicationDialogPro
           </button>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-gutter-md px-gutter-lg py-gutter-lg sm:grid-cols-2">
+        <form noValidate onSubmit={handleSubmit} className="grid grid-cols-1 gap-gutter-md px-gutter-lg py-gutter-lg sm:grid-cols-2">
           {/* Spam trap: hidden from people, filled in by bots */}
           <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
-          <Field label="Full name" required>
-            <input name="name" required autoComplete="name" placeholder="Your full name" className={inputClass} />
+          <Field label="Full name" required {...fieldProps("name")}>
+            <input {...control("name", { trim: true })} required autoComplete="name" placeholder="Your full name" />
           </Field>
-          <Field label="Email" required>
-            <input name="email" type="email" required autoComplete="email" placeholder="you@example.com" className={inputClass} />
+          <Field label="Email" required {...fieldProps("email")}>
+            <input {...control("email", { noSpaces: true })} type="email" required autoComplete="email" placeholder="you@example.com" />
           </Field>
-          <Field label="Phone" required>
-            <input name="phone" type="tel" required autoComplete="tel" placeholder="+91 98765 43210" className={inputClass} />
+          <Field label="Phone" required {...fieldProps("phone")}>
+            <PhoneInput
+              id={fieldId("phone")}
+              name="phone"
+              required
+              invalid={!!errors.phone}
+              describedBy={errorId("phone")}
+              onBlur={(v) => blur("phone", v.number, v.code)}
+              onInput={(v) => input("phone", v.number, v.code)}
+              onCountryChange={(v) => input("phone", v.number, v.code)}
+            />
           </Field>
-          <Field label="Current location">
-            <input name="location" autoComplete="address-level2" placeholder="e.g. Kochi" className={inputClass} />
+          <Field label="Current location" id={fieldId("location")}>
+            <input
+              id={fieldId("location")}
+              name="location"
+              autoComplete="address-level2"
+              onBlur={trimValue}
+              placeholder="e.g. Kochi"
+              className={inputClass}
+            />
           </Field>
-          <Field label="Position" required>
-            <select name="role" required defaultValue={role} className={inputClass}>
+          <Field label="Position" required {...fieldProps("role")}>
+            <select {...control("role")} required defaultValue={role}>
               {roleOptions.map((option) => (
                 <option key={option}>{option}</option>
               ))}
             </select>
           </Field>
-          <Field label="Experience" required>
-            <select name="experience" required defaultValue="" className={inputClass}>
+          <Field label="Experience" required {...fieldProps("experience")}>
+            <select {...control("experience")} required defaultValue="">
               <option value="" disabled>
                 Select…
               </option>
@@ -169,12 +243,15 @@ export function ApplicationDialog({ role, roles, onClose }: ApplicationDialogPro
               ))}
             </select>
           </Field>
-          <Field label="LinkedIn or portfolio" className="sm:col-span-2">
-            <input name="linkedin" type="url" placeholder="https://linkedin.com/in/…" className={inputClass} />
+          <Field label="LinkedIn or portfolio" className="sm:col-span-2" {...fieldProps("linkedin")}>
+            <input {...control("linkedin", { noSpaces: true })} type="url" inputMode="url" placeholder="https://linkedin.com/in/…" />
           </Field>
 
           {/* CV upload with drag & drop */}
-          <div className="flex flex-col gap-gutter-xs sm:col-span-2">
+          <div
+            onAnimationEnd={(e) => e.target === e.currentTarget && setCvShake(false)}
+            className={cn("flex flex-col gap-gutter-xs sm:col-span-2", cvShake && "animate-shake")}
+          >
             <span className="font-label text-label-md text-deep-navy">
               CV / Résumé <span className="text-error">*</span>
             </span>
@@ -220,6 +297,9 @@ export function ApplicationDialog({ role, roles, onClose }: ApplicationDialogPro
               </span>
               <input
                 ref={fileRef}
+                id={fieldId("cv")}
+                aria-invalid={!!cvError || undefined}
+                aria-describedby={cvError ? errorId("cv") : undefined}
                 name="cv"
                 type="file"
                 accept={CV_ACCEPT}
@@ -227,15 +307,13 @@ export function ApplicationDialog({ role, roles, onClose }: ApplicationDialogPro
                 className="sr-only"
               />
             </label>
-            {cvError && (
-              <p role="alert" className="font-body text-body-sm text-error">
-                {cvError}
-              </p>
-            )}
+            <FieldError id={errorId("cv")} message={cvError || undefined} />
           </div>
 
-          <Field label="Why do you want to join Hometech?" className="sm:col-span-2">
+          <Field label="Why do you want to join Hometech?" className="sm:col-span-2" id={fieldId("message")}>
             <textarea
+              id={fieldId("message")}
+              onBlur={trimValue}
               name="message"
               rows={4}
               maxLength={1500}
@@ -244,12 +322,27 @@ export function ApplicationDialog({ role, roles, onClose }: ApplicationDialogPro
             />
           </Field>
 
-          <label className="flex items-start gap-gutter-sm sm:col-span-2">
-            <input name="consent" type="checkbox" required className="mt-1 h-4 w-4 shrink-0 accent-warm-gold" />
-            <span className="font-body text-body-sm text-light-on-surface-variant">
-              I agree to {siteConfig.shortName} storing my details and CV to assess my application.
-            </span>
-          </label>
+          <div
+            onAnimationEnd={(e) => e.target === e.currentTarget && endShake("consent")}
+            className={cn("flex flex-col sm:col-span-2", shaking.has("consent") && "animate-shake")}
+          >
+            <label className="flex items-start gap-gutter-sm">
+              <input
+                id={fieldId("consent")}
+                name="consent"
+                type="checkbox"
+                required
+                aria-invalid={!!errors.consent || undefined}
+                aria-describedby={errors.consent ? errorId("consent") : undefined}
+                onChange={(e) => blur("consent", e.currentTarget.checked ? "on" : "")}
+                className="mt-1 h-4 w-4 shrink-0 accent-warm-gold"
+              />
+              <span className="font-body text-body-sm text-light-on-surface-variant">
+                I agree to {siteConfig.shortName} storing my details and CV to assess my application.
+              </span>
+            </label>
+            <FieldError id={errorId("consent")} message={errors.consent} />
+          </div>
 
           <div className="flex flex-col gap-gutter-sm sm:col-span-2">
             <button
@@ -293,23 +386,35 @@ export function ApplicationDialog({ role, roles, onClose }: ApplicationDialogPro
 }
 
 function Field({
+  id,
   label,
   required,
+  error,
+  shaking,
+  onShakeEnd,
   className,
   children,
 }: {
+  id: string;
   label: string;
   required?: boolean;
+  error?: string;
+  shaking?: boolean;
+  onShakeEnd?: () => void;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <label className={cn("flex flex-col gap-gutter-xs", className)}>
-      <span className="font-label text-label-md text-deep-navy">
+    <div
+      onAnimationEnd={(e) => e.target === e.currentTarget && onShakeEnd?.()}
+      className={cn("flex flex-col gap-gutter-xs", shaking && "animate-shake", className)}
+    >
+      <label htmlFor={id} className="font-label text-label-md text-deep-navy">
         {label}
         {required && <span className="text-error"> *</span>}
-      </span>
+      </label>
       {children}
-    </label>
+      <FieldError id={`${id}-error`} message={error} />
+    </div>
   );
 }

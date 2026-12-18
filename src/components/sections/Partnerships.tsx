@@ -1,10 +1,10 @@
 import Image from "next/image";
 import { partnerships } from "@/constants/content";
 import { images } from "@/constants/images";
-import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { BecomePartnerButton } from "./BecomePartnerButton";
 
 export function Partnerships() {
   return (
@@ -34,7 +34,7 @@ export function Partnerships() {
           </div>
 
           <Reveal delay={400}>
-            <ButtonLink href="/#contact">Become a Partner</ButtonLink>
+            <BecomePartnerButton />
           </Reveal>
         </div>
 

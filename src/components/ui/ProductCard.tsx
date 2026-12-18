@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEnquiry } from "@/context/EnquiryContext";
 import { cn } from "@/lib/utils";
+import { SectionLink } from "./SectionLink";
 import type { Product } from "@/types";
 
 type ProductCardProps = {
@@ -38,13 +39,14 @@ export function ProductCard({ product, className }: ProductCardProps) {
 
       <div className="flex flex-1 flex-col justify-between gap-gutter-md p-gutter-lg">
         <h3 className="font-headline text-title-lg text-deep-navy">{product.name}</h3>
-        <Link
+        <SectionLink
           href="/#contact"
+          draggable={false}
           onClick={() => requestPrice(product.name)}
           className="w-full rounded border border-deep-navy px-gutter-md py-2.5 text-center font-label text-label-md text-deep-navy transition-colors duration-200 hover:bg-deep-navy hover:text-pure-white active:scale-[0.98]"
         >
           Request Price
-        </Link>
+        </SectionLink>
       </div>
     </article>
   );
