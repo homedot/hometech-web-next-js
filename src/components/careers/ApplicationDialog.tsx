@@ -202,7 +202,7 @@ export function ApplicationDialog({ role, roles, onClose }: ApplicationDialogPro
             <input {...control("name", { trim: true })} required autoComplete="name" placeholder="Your full name" />
           </Field>
           <Field label="Email" required {...fieldProps("email")}>
-            <input {...control("email", { noSpaces: true })} type="email" required autoComplete="email" placeholder="you@example.com" />
+            <input {...control("email", { noSpaces: true })} type="text" inputMode="email" autoCapitalize="none" spellCheck={false} required autoComplete="email" placeholder="you@example.com" />
           </Field>
           <Field label="Phone" required {...fieldProps("phone")}>
             <PhoneInput
@@ -244,7 +244,7 @@ export function ApplicationDialog({ role, roles, onClose }: ApplicationDialogPro
             </select>
           </Field>
           <Field label="LinkedIn or portfolio" className="sm:col-span-2" {...fieldProps("linkedin")}>
-            <input {...control("linkedin", { noSpaces: true })} type="url" inputMode="url" placeholder="https://linkedin.com/in/…" />
+            <input {...control("linkedin", { noSpaces: true })} type="text" inputMode="url" autoCapitalize="none" spellCheck={false} placeholder="https://linkedin.com/in/…" />
           </Field>
 
           {/* CV upload with drag & drop */}

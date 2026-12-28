@@ -52,7 +52,8 @@ export const footerLinks = {
   services: [
     // Same destinations as the "What We Do" cards
     { label: "Products & Trading", href: "/#products" },
-    { label: "Professional Services", href: "/#contact" },
+    // Hidden for now: uncomment to show it in the footer again
+    // { label: "Professional Services", href: "/#contact" },
     { label: "Partnerships & Affiliations", href: "/#partnerships" },
     { label: "Real Estate Marketing", href: "/#real-estate" },
     { label: "Web, Digital & Content", href: "/#digital-solutions" },

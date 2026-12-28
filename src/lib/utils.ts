@@ -10,10 +10,20 @@ export function formatNumber(value: number) {
 }
 
 /** onInput for email boxes: an address never contains spaces, so drop them as they are typed or pasted */
-export function stripSpaces(e: { currentTarget: { value: string } }) {
+export function stripSpaces(e: {
+  currentTarget: {
+    value: string;
+    selectionStart?: number | null;
+    setSelectionRange?: (start: number, end: number) => void;
+  };
+}) {
+  // Needs type="text": email/url inputs hide leading and trailing spaces from `value`
   const input = e.currentTarget;
   const clean = input.value.replace(/\s+/g, "");
-  if (clean !== input.value) input.value = clean;
+  if (clean === input.value) return;
+  const caret = input.value.slice(0, input.selectionStart ?? input.value.length).replace(/\s+/g, "").length;
+  input.value = clean;
+  input.setSelectionRange?.(caret, caret);
 }
 
 /** onBlur for text boxes: remove leading/trailing spaces, so "   " also fails `required` */

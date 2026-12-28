@@ -107,7 +107,9 @@ export function ContactForm() {
               <input
                 id={fieldId(field.name)}
                 name={field.name}
-                type={field.type}
+                // Not type="email": browsers hide leading spaces from the code there, so they can't be removed
+                type="text"
+                {...(field.type === "email" && { inputMode: "email", autoCapitalize: "none", spellCheck: false })}
                 required
                 autoComplete={field.autoComplete}
                 placeholder={field.placeholder}
